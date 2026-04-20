@@ -1,0 +1,66 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: gateway
+  cloud:
+    gateway:
+      globalcors:
+        corsConfigurations:
+          '[/**]':
+            allowedOrigins: "*"
+            allowedMethods: "*"
+            allowedHeaders: "*"
+      routes:
+        - id: auth-route
+          uri: http://localhost:8081
+          predicates:
+            - Path=/auth/**
+          filters:
+            - StripPrefix=1
+        - id: account-route
+          uri: http://localhost:8082
+          predicates:
+            - Path=/account/**
+          filters:
+            - StripPrefix=1
+        - id: transaction-route
+          uri: http://localhost:8083
+          predicates:
+            - Path=/transaction/**
+          filters:
+            - StripPrefix=1
+        - id: loan-route
+          uri: http://localhost:8084
+          predicates:
+            - Path=/loan/**
+          filters:
+            - StripPrefix=1
+        - id: risk-route
+          uri: http://localhost:8085
+          predicates:
+            - Path=/risk/**
+          filters:
+            - StripPrefix=1
+        - id: report-route
+          uri: http://localhost:8086
+          predicates:
+            - Path=/report/**
+          filters:
+            - StripPrefix=1
+        - id: merchant-route
+          uri: http://localhost:8087
+          predicates:
+            - Path=/merchant/**
+          filters:
+            - StripPrefix=1
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  metrics:
+    tags:
+      application: ${spring.application.name}

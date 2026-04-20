@@ -1,0 +1,51 @@
+package com.bank.loan.api;
+
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+
+import java.math.BigDecimal;
+import java.util.List;
+
+public class LoanDtos {
+    public record CreditLimitRequest(@NotNull Long userId) {}
+
+    public record CreditLimitResponse(
+            Long userId,
+            BigDecimal creditLimit,
+            BigDecimal usedAmount,
+            BigDecimal availableAmount,
+            String creditLevel,
+            BigDecimal annualRate
+    ) {}
+
+    public record BorrowRequest(
+            @NotNull Long userId,
+            @NotNull @Min(1) BigDecimal amount,
+            @NotBlank String purpose,
+            @Min(1) Integer months
+    ) {}
+
+    public record BorrowResponse(
+            String message,
+            Long loanId,
+            BigDecimal remainingLimit,
+            BigDecimal approvedAmount,
+            BigDecimal interestRate,
+            String status
+    ) {}
+
+    public record RepaymentPlanRequest(@NotNull Long userId) {}
+
+    public record RepaymentItem(
+            Long loanId,
+            Integer period,
+            BigDecimal principal,
+            BigDecimal interest,
+            BigDecimal totalPayment,
+            String dueDate,
+            String status
+    ) {}
+
+    public record RepaymentPlanResponse(Long userId, List<RepaymentItem> plans) {}
+}
