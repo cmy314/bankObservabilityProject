@@ -47,6 +47,12 @@ public class MerchantController {
         return ResponseEntity.ok(merchantService.settlementOverview(request));
     }
 
+    @PostMapping("/recordPayment")
+    public ResponseEntity<MerchantDtos.RecordPaymentResponse> recordPayment(
+            @Valid @RequestBody MerchantDtos.RecordPaymentRequest request) {
+        return ResponseEntity.ok(merchantService.recordPayment(request));
+    }
+
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<String> handle(IllegalArgumentException ex) {
         return ResponseEntity.badRequest().body(ex.getMessage());

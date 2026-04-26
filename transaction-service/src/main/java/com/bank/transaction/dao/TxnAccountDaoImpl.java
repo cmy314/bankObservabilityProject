@@ -15,8 +15,8 @@ public class TxnAccountDaoImpl extends TxnAccountDao {
     }
 
     @Override
-    public Optional<AccountEntity> findByUserId(Long userId) {
-        return accountRepository.findByUserId(userId);
+    public Optional<AccountEntity> findById(Long id) {
+        return accountRepository.findById(id);
     }
 
     @Override

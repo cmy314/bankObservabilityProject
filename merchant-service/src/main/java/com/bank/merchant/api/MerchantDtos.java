@@ -42,7 +42,19 @@ public class MerchantDtos {
 
     public record SettlementOverviewRequest(@NotNull Long merchantId) {}
 
-    public record SettlementLedgerRow(String id, Long merchantId, BigDecimal amount, BigDecimal fee, String status, String createTime) {}
+    public record SettlementLedgerRow(
+            String id,
+            Long merchantId,
+            BigDecimal amount,
+            BigDecimal fee,
+            String status,
+            String createTime,
+            String remark
+    ) {
+        public SettlementLedgerRow {
+            remark = remark == null ? "" : remark;
+        }
+    }
 
     public record SettlementOverviewResponse(
             Long merchantId,
@@ -52,4 +64,18 @@ public class MerchantDtos {
             long settlementCount,
             List<SettlementLedgerRow> records
     ) {}
+
+    /** 交易服务调用：记录一笔支付，用于与清算总览联动（演示用内存账本） */
+    public record RecordPaymentRequest(
+            @NotNull Long merchantId,
+            @NotNull @Min(1) BigDecimal amount,
+            @NotNull Long transactionId,
+            String remark
+    ) {
+        public RecordPaymentRequest {
+            remark = remark == null ? "" : remark;
+        }
+    }
+
+    public record RecordPaymentResponse(Long merchantId, Long transactionId, BigDecimal amount, BigDecimal fee, String message) {}
 }

@@ -15,12 +15,22 @@ public class AccountController {
 
     @PostMapping("/queryBalance")
     public ResponseEntity<AccountDtos.BalanceResponse> queryBalance(@Valid @RequestBody AccountDtos.BalanceRequest request) {
-        return ResponseEntity.ok(accountService.queryBalance(request.userId()));
+        return ResponseEntity.ok(accountService.queryBalance(request));
     }
 
     @PostMapping("/queryHistory")
-    public ResponseEntity<AccountDtos.HistoryResponse> queryHistory(@Valid @RequestBody AccountDtos.BalanceRequest request) {
-        return ResponseEntity.ok(accountService.queryHistory(request.userId()));
+    public ResponseEntity<AccountDtos.HistoryResponse> queryHistory(@Valid @RequestBody AccountDtos.HistoryRequest request) {
+        return ResponseEntity.ok(accountService.queryHistory(request));
+    }
+
+    @PostMapping("/profile")
+    public ResponseEntity<AccountDtos.ProfileResponse> getProfile(@Valid @RequestBody AccountDtos.ProfileQueryRequest request) {
+        return ResponseEntity.ok(accountService.getProfile(request));
+    }
+
+    @PostMapping("/cardsByUserId")
+    public ResponseEntity<AccountDtos.IdNumberCardsResponse> cardsByUserId(@Valid @RequestBody AccountDtos.UserIdCardsRequest request) {
+        return ResponseEntity.ok(accountService.listCardsByUserId(request));
     }
 
     @PostMapping("/updateProfile")

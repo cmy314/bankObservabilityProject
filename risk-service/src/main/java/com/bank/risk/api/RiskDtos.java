@@ -1,7 +1,6 @@
 package com.bank.risk.api;
 
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -15,7 +14,7 @@ public class RiskDtos {
 
     public record ToggleRuleResponse(List<RuleItem> rules, String message) {}
 
-    public record InterceptRequest(@NotNull Long userId, @NotBlank String scene, @NotNull BigDecimal amount) {}
+    public record InterceptRequest(@NotBlank String cardNo, @NotBlank String pin, @NotBlank String scene, BigDecimal amount) {}
 
     public record InterceptResponse(
             boolean blocked,
@@ -25,7 +24,7 @@ public class RiskDtos {
             int riskScore
     ) {}
 
-    public record BlacklistRequest(@NotBlank String action, Long userId) {}
+    public record BlacklistRequest(@NotBlank String action, String cardNo, String pin) {}
 
     public record BlacklistResponse(List<Long> userIds, String message) {}
 }

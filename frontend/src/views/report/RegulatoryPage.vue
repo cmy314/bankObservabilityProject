@@ -3,7 +3,6 @@
     <header class="svc-hero">
       <p class="svc-eyebrow">报表服务</p>
       <h1 class="svc-title">监管报表</h1>
-      <p class="svc-lead">POST /regulatoryReport，返回报送任务清单（演示数据）。</p>
     </header>
 
     <div class="svc-panel">

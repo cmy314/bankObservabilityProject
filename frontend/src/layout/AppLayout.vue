@@ -4,8 +4,8 @@
       <div class="brand">
         <div class="brand-mark">B</div>
         <div class="brand-text">
-          <div class="brand-title">Bank Console</div>
-          <div class="brand-sub">可观测性演示</div>
+          <div class="brand-title">SimuBank-Pulse</div>
+          <div class="brand-sub">模拟银行性能异常检测与容量趋势预测平台</div>
         </div>
       </div>
 
@@ -25,7 +25,6 @@
               账户服务
             </template>
             <el-menu-item index="/account/balance">查询余额</el-menu-item>
-            <el-menu-item index="/account/history">查询流水</el-menu-item>
             <el-menu-item index="/account/profile">更新资料</el-menu-item>
           </el-sub-menu>
 
@@ -36,7 +35,7 @@
             </template>
             <el-menu-item index="/transaction/transfer">转账</el-menu-item>
             <el-menu-item index="/transaction/pay">支付</el-menu-item>
-            <el-menu-item index="/transaction/refund">退款</el-menu-item>
+            <el-menu-item index="/transaction/history">查询流水</el-menu-item>
           </el-sub-menu>
 
           <el-sub-menu index="loan">
@@ -59,7 +58,8 @@
             <el-menu-item index="/risk/blacklist">黑名单</el-menu-item>
           </el-sub-menu>
 
-          <el-sub-menu index="report">
+          <!-- 暂时隐藏侧栏「报表服务」；改为 true 即可恢复显示 -->
+          <el-sub-menu v-if="showReportMenu" index="report">
             <template #title>
               <span class="mi mi--chart" />
               报表服务
@@ -82,8 +82,7 @@
       </el-scrollbar>
 
       <div class="aside-foot">
-        <div class="foot-label">Gateway</div>
-        <div class="foot-value">localhost:8080</div>
+
       </div>
     </el-aside>
 
@@ -91,7 +90,6 @@
       <el-header class="topbar">
         <div>
           <div class="crumb">{{ route.meta.title || "银行系统" }}</div>
-          <div class="hint">本地演示环境 · 数据为内存模拟</div>
         </div>
         <div class="topbar-actions">
           <el-tag v-if="sessionLabel" type="info" effect="plain" round>{{ sessionLabel }}</el-tag>
@@ -113,6 +111,8 @@ import { ElMessage } from "element-plus";
 
 const route = useRoute();
 const router = useRouter();
+/** 侧栏是否显示「报表服务」（路由与页面保留，仅菜单隐藏） */
+const showReportMenu = false;
 const activeMenu = computed(() => route.path);
 
 const sessionLabel = computed(() => {

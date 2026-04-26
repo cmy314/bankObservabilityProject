@@ -3,7 +3,6 @@
     <header class="svc-hero">
       <p class="svc-eyebrow">商户服务</p>
       <h1 class="svc-title">商户接入</h1>
-      <p class="svc-lead">POST /onboard，创建演示商户并返回商户号（内存库）。</p>
     </header>
 
     <div class="svc-panel">

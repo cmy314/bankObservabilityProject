@@ -23,11 +23,6 @@ public class TransactionController {
         return ResponseEntity.ok(transactionService.pay(request));
     }
 
-    @PostMapping("/refund")
-    public ResponseEntity<TransactionDtos.TxnResponse> refund(@Valid @RequestBody TransactionDtos.RefundRequest request) {
-        return ResponseEntity.ok(transactionService.refund(request));
-    }
-
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<TransactionDtos.TxnResponse> handle(IllegalArgumentException ex) {
         return ResponseEntity.badRequest().body(new TransactionDtos.TxnResponse(ex.getMessage(), null));

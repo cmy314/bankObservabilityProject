@@ -6,6 +6,4 @@ public abstract class TransactionService {
     public abstract TransactionDtos.TxnResponse transfer(TransactionDtos.TransferRequest req);
 
     public abstract TransactionDtos.TxnResponse pay(TransactionDtos.PayRequest req);
-
-    public abstract TransactionDtos.TxnResponse refund(TransactionDtos.RefundRequest req);
 }

@@ -13,10 +13,10 @@
           <p class="hint">{{ L.hint }}</p>
           <el-form label-position="top">
             <el-form-item :label="L.merchantId">
-              <el-input-number v-model="cfg.merchantId" :min="1" size="large" style="width: 100%" />
+              <el-input v-model="cfg.merchantId" :min="1" size="large" style="width: 100%" />
             </el-form-item>
             <el-form-item :label="L.newRate">
-              <el-input-number v-model="cfg.feeRate" :min="0" :max="0.05" :step="0.0001" :precision="4" size="large" style="width: 100%" />
+              <el-input v-model="cfg.feeRate" :min="0" :max="0.05" :step="0.0001" :precision="4" size="large" style="width: 100%" />
             </el-form-item>
             <el-button type="primary" :loading="saving" @click="saveRate">{{ L.save }}</el-button>
           </el-form>
@@ -49,7 +49,7 @@ import { gatewayPost } from "@/api";
 const L = {
   eyebrow: "\u5546\u6237\u670d\u52a1",
   title: "\u8d39\u7387\u7ba1\u7406",
-  lead: "\u67e5\u8be2\u8d39\u7387\u8868\uFF08/rateTable\uFF09\u4e0e\u66f4\u65b0\u57fa\u7840\u8d39\u7387\uFF08/rateConfig\uFF09\u3002",
+  lead: "",
   blockCfg: "\u66f4\u65b0\u57fa\u7840\u8d39\u7387",
   hint: "\u8d39\u7387\u4e3a\u5c0f\u6570\uFF0c\u4f8b\u5982 0.006 \u8868\u793a 0.6%\u3002",
   merchantId: "\u5546\u6237 ID",

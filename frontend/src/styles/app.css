@@ -86,14 +86,49 @@ body {
   margin-top: 18px;
 }
 
-.svc-json {
-  margin: 12px 0 0;
-  padding: 14px 16px;
-  border-radius: var(--radius-md);
-  background: #0f172a;
-  color: #e2e8f0;
-  font-size: 12px;
-  line-height: 1.45;
-  overflow: auto;
-  max-height: 280px;
+/* 接口结果：键值面板（替代 raw JSON） */
+.svc-result-panel .svc-result-eyebrow {
+  margin: 0 0 14px;
+}
+
+.svc-result-dl {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.svc-result-row {
+  display: grid;
+  grid-template-columns: minmax(96px, 120px) 1fr;
+  gap: 8px 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+  align-items: start;
+}
+
+.svc-result-row:last-of-type {
+  border-bottom: none;
+}
+
+.svc-result-row dt {
+  margin: 0;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.svc-result-row dd {
+  margin: 0;
+  font-weight: 600;
+  color: var(--text);
+  word-break: break-word;
+}
+
+.svc-result-slot {
+  margin-top: 18px;
+}
+
+.svc-result-slot--tight {
+  margin-top: 0;
 }

@@ -3,11 +3,10 @@ import AuthPage from "@/views/AuthPage.vue";
 import AppLayout from "@/layout/AppLayout.vue";
 import HomePage from "@/views/HomePage.vue";
 import BalancePage from "@/views/account/BalancePage.vue";
-import HistoryPage from "@/views/account/HistoryPage.vue";
 import ProfilePage from "@/views/account/ProfilePage.vue";
 import TransferPage from "@/views/transaction/TransferPage.vue";
 import PayPage from "@/views/transaction/PayPage.vue";
-import RefundPage from "@/views/transaction/RefundPage.vue";
+import HistoryPage from "@/views/transaction/HistoryPage.vue";
 import CreditLimitPage from "@/views/loan/CreditLimitPage.vue";
 import BorrowPage from "@/views/loan/BorrowPage.vue";
 import RepaymentPlanPage from "@/views/loan/RepaymentPlanPage.vue";
@@ -20,21 +19,22 @@ import OperationPage from "@/views/report/OperationPage.vue";
 import OnboardPage from "@/views/merchant/OnboardPage.vue";
 import RatePage from "@/views/merchant/RatePage.vue";
 import SettlementPage from "@/views/merchant/SettlementPage.vue";
+import DbBrowserPage from "@/views/DbBrowserPage.vue";
 
 const routes = [
   { path: "/login", component: AuthPage, meta: { public: true, title: "登录" } },
+  { path: "/db-admin", component: DbBrowserPage, meta: { public: true, title: "库表管理" } },
   {
     path: "/",
     component: AppLayout,
     children: [
       { path: "", redirect: "/home" },
-      { path: "home", component: HomePage, meta: { title: "首页 · 系统概览" } },
+      { path: "home", component: HomePage, meta: { title: "首页" } },
       { path: "account/balance", component: BalancePage, meta: { title: "账户服务 · 查询余额" } },
-      { path: "account/history", component: HistoryPage, meta: { title: "账户服务 · 查询流水" } },
       { path: "account/profile", component: ProfilePage, meta: { title: "账户服务 · 更新资料" } },
       { path: "transaction/transfer", component: TransferPage, meta: { title: "交易服务 · 转账" } },
       { path: "transaction/pay", component: PayPage, meta: { title: "交易服务 · 支付" } },
-      { path: "transaction/refund", component: RefundPage, meta: { title: "交易服务 · 退款" } },
+      { path: "transaction/history", component: HistoryPage, meta: { title: "交易服务 · 查询流水" } },
       { path: "loan/credit-limit", component: CreditLimitPage, meta: { title: "贷款服务 · 授信额度" } },
       { path: "loan/borrow", component: BorrowPage, meta: { title: "贷款服务 · 借款申请" } },
       { path: "loan/repayment-plan", component: RepaymentPlanPage, meta: { title: "贷款服务 · 还款计划" } },

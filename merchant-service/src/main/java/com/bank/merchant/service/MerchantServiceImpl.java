@@ -7,11 +7,17 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 @Service
 public class MerchantServiceImpl extends MerchantService {
     private final MerchantDao merchantDao;
+    private final ConcurrentHashMap<Long, CopyOnWriteArrayList<MerchantDtos.SettlementLedgerRow>> payLedger = new ConcurrentHashMap<>();
+    private static final DateTimeFormatter TS = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
     public MerchantServiceImpl(MerchantDao merchantDao) {
         this.merchantDao = merchantDao;
@@ -81,18 +87,39 @@ public class MerchantServiceImpl extends MerchantService {
     @Override
     public MerchantDtos.SettlementOverviewResponse settlementOverview(MerchantDtos.SettlementOverviewRequest request) {
         merchantDao.findById(request.merchantId()).orElseThrow(() -> new IllegalArgumentException("商户不存在"));
-        List<MerchantDtos.SettlementLedgerRow> records = List.of(
-                new MerchantDtos.SettlementLedgerRow("ST-202601-001", request.merchantId(), new BigDecimal("56890.00"), new BigDecimal("341.40"), "处理中", "2026-01-15 10:30"),
-                new MerchantDtos.SettlementLedgerRow("ST-202601-002", request.merchantId(), new BigDecimal("125680.00"), new BigDecimal("754.08"), "已结算", "2026-01-14 15:20"),
-                new MerchantDtos.SettlementLedgerRow("ST-202601-003", request.merchantId(), new BigDecimal("89200.00"), new BigDecimal("535.20"), "已结算", "2026-01-13 09:10")
-        );
+        List<MerchantDtos.SettlementLedgerRow> records = payLedger.getOrDefault(request.merchantId(), new CopyOnWriteArrayList<>());
+        BigDecimal pending = records.stream()
+                .filter(r -> "处理中".equals(r.status()))
+                .map(MerchantDtos.SettlementLedgerRow::amount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal settled = records.stream()
+                .filter(r -> "已结算".equals(r.status()))
+                .map(MerchantDtos.SettlementLedgerRow::amount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
         return new MerchantDtos.SettlementOverviewResponse(
                 request.merchantId(),
-                new BigDecimal("568920.00"),
-                new BigDecimal("2856320.00"),
-                new BigDecimal("125680.00"),
-                156L,
-                records
+                pending,
+                settled,
+                BigDecimal.ZERO,
+                records.size(),
+                records.stream().limit(50).toList()
         );
+    }
+
+    @Override
+    public MerchantDtos.RecordPaymentResponse recordPayment(MerchantDtos.RecordPaymentRequest request) {
+        MerchantRecord record = merchantDao.findById(request.merchantId()).orElseThrow(() -> new IllegalArgumentException("商户不存在"));
+        BigDecimal fee = request.amount().multiply(record.getFeeRate()).setScale(2, RoundingMode.HALF_UP);
+        MerchantDtos.SettlementLedgerRow row = new MerchantDtos.SettlementLedgerRow(
+                "PAY-" + request.transactionId(),
+                request.merchantId(),
+                request.amount().setScale(2, RoundingMode.HALF_UP),
+                fee,
+                "处理中",
+                LocalDateTime.now().format(TS),
+                request.remark()
+        );
+        payLedger.computeIfAbsent(request.merchantId(), k -> new CopyOnWriteArrayList<>()).add(0, row);
+        return new MerchantDtos.RecordPaymentResponse(request.merchantId(), request.transactionId(), row.amount(), fee, "已记录支付流水");
     }
 }

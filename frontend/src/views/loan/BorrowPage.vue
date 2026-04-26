@@ -8,9 +8,12 @@
 
     <div class="svc-panel">
       <el-form :model="form" label-width="100px" class="form-max">
-        <el-form-item :label="L.userId">
-          <el-input-number v-model="form.userId" :min="1" size="large" />
-        </el-form-item>
+        <CardAuthFields
+          v-model:cardNo="form.cardNo"
+          v-model:pin="form.pin"
+          :card-label="L.cardNo"
+          :pin-label="L.pin"
+        />
         <el-form-item :label="L.amount">
           <el-input-number v-model="form.amount" :min="1000" :step="1000" size="large" />
         </el-form-item>
@@ -38,10 +41,10 @@
         <el-descriptions-item :label="L.status">
           <el-tag type="success">{{ resp.status }}</el-tag>
         </el-descriptions-item>
-        <el-descriptions-item :label="L.approved">? {{ Number(resp.approvedAmount).toLocaleString() }}</el-descriptions-item>
+        <el-descriptions-item :label="L.approved">¥ {{ Number(resp.approvedAmount).toLocaleString() }}</el-descriptions-item>
         <el-descriptions-item :label="L.rate">{{ resp.interestRate }}%{{ L.rateHint }}</el-descriptions-item>
         <el-descriptions-item :label="L.remaining" :span="2">
-          ? {{ Number(resp.remainingLimit).toLocaleString() }}
+          ¥ {{ Number(resp.remainingLimit).toLocaleString() }}
         </el-descriptions-item>
       </el-descriptions>
     </div>
@@ -52,12 +55,16 @@
 import { ref } from "vue";
 import { ElMessage } from "element-plus";
 import { gatewayPost } from "@/api";
+import CardAuthFields from "@/components/CardAuthFields.vue";
 
 const L = {
   eyebrow: "\u8d37\u6b3e\u670d\u52a1",
   title: "\u501f\u6b3e\u7533\u8bf7",
-  lead: "POST /borrow\uFF0c\u5728\u53ef\u7528\u6388\u4fe1\u5185\u521b\u5efa\u4e00\u7b14\u5206\u671f\u501f\u6b3e\uFF08\u5185\u5b58\u6a21\u62df\uFF09\u3002",
-  userId: "\u7528\u6237 ID",
+  lead: "",
+  cardNo: "\u5361\u53f7",
+  cardNoPh: "\u8f93\u5165\u94f6\u884c\u5361\u53f7\uFF08\u4ec5\u6570\u5b57\uFF09",
+  pin: "\u5361\u5bc6\u7801",
+  pinPh: "\u6f14\u793a\u9ed8\u8ba4\uFF1a123456",
   amount: "\u501f\u6b3e\u91d1\u989d",
   months: "\u671f\u6570\uFF08\u6708\uFF09",
   opt3: "3 \u4e2a\u6708",
@@ -78,7 +85,8 @@ const L = {
 };
 
 const form = ref({
-  userId: Number(localStorage.getItem("bank_user_id") || 1),
+  cardNo: "",
+  pin: "",
   amount: 10000,
   months: 12,
   purpose: "\u4e2a\u4eba\u6d88\u8d39"

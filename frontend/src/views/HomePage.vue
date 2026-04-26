@@ -2,10 +2,10 @@
   <div class="home">
     <section class="hero">
       <div class="hero-copy">
-        <p class="eyebrow">银行可观测性演示</p>
-        <h1>多服务控制台</h1>
+        <p class="eyebrow">模拟银行性能异常检测与容量趋势预测平台</p>
+        <h1>控制台</h1>
         <p class="lead">
-          左侧按业务域拆分子菜单，每个功能独立一页。登录与注册请在独立登录页完成；本页仅作系统说明与入口概览。
+          针对系统的性能波动难以及时的识别和进行容量规划的问题，提出的性能异常检测与容量趋势预测方法，搭建一个模拟银行交易的系统，实现瓶颈检测、识别异常指标的场景，并结合历史数据去预测容量趋势。
         </p>
         <div class="hero-tags">
           <el-tag type="primary" effect="dark" round>Vue 3</el-tag>
@@ -15,20 +15,20 @@
       </div>
       <div class="hero-metrics">
         <div class="metric">
-          <span class="metric-label">Gateway</span>
-          <span class="metric-value">8080</span>
-        </div>
-        <div class="metric">
           <span class="metric-label">业务微服务</span>
-          <span class="metric-value">7</span>
+          <span class="metric-value">账户、 交易、贷款、 风控、报表、 商户</span>
         </div>
         <div class="metric">
           <span class="metric-label">监控</span>
-          <span class="metric-value">Prometheus</span>
+          <span class="metric-value">Prometheus+Grafana</span>
         </div>
         <div class="metric">
-          <span class="metric-label">可视化</span>
-          <span class="metric-value">Grafana</span>
+          <span class="metric-label">异常检测</span>
+          <span class="metric-value">Isolation Forest</span>
+        </div>
+        <div class="metric">
+          <span class="metric-label">容量预测</span>
+          <span class="metric-value">Prophet时间序列</span>
         </div>
       </div>
     </section>
@@ -36,7 +36,7 @@
     <div class="panel">
       <div class="panel-head">
         <h2>服务速览</h2>
-        <span class="panel-hint">点击侧栏子菜单进入对应功能页</span>
+        <span class="panel-hint"></span>
       </div>
       <div class="tiles">
         <div v-for="t in tiles" :key="t.title" class="tile">
@@ -52,9 +52,9 @@
 
 <script setup>
 const tiles = [
+  { title: "交易服务", items: ["转账", "支付（联动清结算）", "查询流水"] },
   { title: "贷款服务", items: ["授信额度", "借款申请", "还款计划"] },
   { title: "风控服务", items: ["风控规则", "交易拦截", "黑名单"] },
-  { title: "报表服务", items: ["日终对账", "监管报表", "经营报表"] },
   { title: "商户服务", items: ["商户接入", "费率管理", "清结算"] }
 ];
 </script>

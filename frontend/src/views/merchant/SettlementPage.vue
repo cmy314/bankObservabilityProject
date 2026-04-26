@@ -3,13 +3,12 @@
     <header class="svc-hero">
       <p class="svc-eyebrow">商户服务</p>
       <h1 class="svc-title">清结算</h1>
-      <p class="svc-lead">总览（/settlementOverview）与单笔结算试算（/settlement）。</p>
     </header>
 
     <div class="svc-panel">
       <el-form :inline="true">
         <el-form-item label="商户 ID">
-          <el-input-number v-model="merchantId" :min="1" size="large" />
+          <el-input v-model="merchantId" :min="1" size="large" />
         </el-form-item>
         <el-form-item>
           <el-button type="primary" size="large" :loading="ovLoading" @click="loadOverview">刷新总览</el-button>
@@ -60,6 +59,7 @@
           </template>
         </el-table-column>
         <el-table-column prop="createTime" label="时间" min-width="140" />
+        <el-table-column prop="remark" label="备注" min-width="120" show-overflow-tooltip />
       </el-table>
     </div>
 
@@ -85,8 +85,11 @@
 
 <script setup>
 import { ref, onMounted } from "vue";
+import { useRoute } from "vue-router";
 import { ElMessage } from "element-plus";
 import { gatewayPost } from "@/api";
+
+const route = useRoute();
 
 const merchantId = ref(1000);
 const overview = ref(null);
@@ -126,7 +129,14 @@ const runTrial = async () => {
   }
 };
 
-onMounted(() => loadOverview());
+onMounted(() => {
+  const q = route.query.merchantId;
+  if (q != null && q !== "") {
+    const n = Number(Array.isArray(q) ? q[0] : q);
+    if (Number.isFinite(n) && n > 0) merchantId.value = n;
+  }
+  loadOverview();
+});
 </script>
 
 <style scoped>

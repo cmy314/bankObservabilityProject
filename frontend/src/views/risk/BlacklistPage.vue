@@ -3,7 +3,6 @@
     <header class="svc-hero">
       <p class="svc-eyebrow">风控服务</p>
       <h1 class="svc-title">黑名单</h1>
-      <p class="svc-lead">POST /blacklist，action 为 LIST / ADD / REMOVE；演示数据保存在 risk-service 内存。</p>
     </header>
 
     <el-row :gutter="16">
@@ -11,9 +10,13 @@
         <div class="svc-panel">
           <h3 class="block-title">维护名单</h3>
           <el-form label-position="top">
-            <el-form-item label="用户 ID（数字）">
-              <el-input-number v-model="uid" :min="1" size="large" style="width: 100%" />
-            </el-form-item>
+            <CardAuthFields
+              ref="cardAuthRef"
+              v-model:cardNo="targetCardNo"
+              v-model:pin="targetPin"
+              card-label="目标卡号"
+              pin-label="目标卡密码"
+            />
             <el-space wrap>
               <el-button type="danger" @click="add">加入黑名单</el-button>
               <el-button @click="remove">移出黑名单</el-button>
@@ -32,7 +35,7 @@
             </el-table-column>
             <el-table-column label="操作" width="120">
               <template #default="{ row }">
-                <el-button text type="primary" @click="uid = row.userId; remove()">移除</el-button>
+                <el-button text type="primary" @click="removeForRow(row)">移除</el-button>
               </template>
             </el-table-column>
           </el-table>
@@ -47,15 +50,23 @@
 import { ref, computed, onMounted } from "vue";
 import { ElMessage } from "element-plus";
 import { gatewayPost } from "@/api";
+import CardAuthFields from "@/components/CardAuthFields.vue";
 
-const uid = ref(9999);
+const cardAuthRef = ref(null);
+const targetCardNo = ref("");
+const targetPin = ref("");
 const ids = ref([]);
 
-const rows = computed(() => ids.value.map((userId) => ({ userId })));
+const rows = computed(() =>
+  ids.value.map((userId) => ({
+    userId,
+    cardNo: `62170000${String(userId).padStart(8, "0")}`
+  }))
+);
 
 const refresh = async () => {
   try {
-    const data = await gatewayPost("risk", "/blacklist", { action: "LIST" });
+    const data = await gatewayPost("risk", "/blacklist", { action: "LIST", cardNo: targetCardNo.value, pin: targetPin.value });
     ids.value = data.userIds || [];
     ElMessage.success(data.message || "已刷新");
   } catch {
@@ -65,7 +76,7 @@ const refresh = async () => {
 
 const add = async () => {
   try {
-    const data = await gatewayPost("risk", "/blacklist", { action: "ADD", userId: uid.value });
+    const data = await gatewayPost("risk", "/blacklist", { action: "ADD", cardNo: targetCardNo.value, pin: targetPin.value });
     ids.value = data.userIds || [];
     ElMessage.success(data.message || "已加入");
   } catch {
@@ -73,9 +84,14 @@ const add = async () => {
   }
 };
 
+const removeForRow = (row) => {
+  cardAuthRef.value?.setCard(row.cardNo);
+  remove();
+};
+
 const remove = async () => {
   try {
-    const data = await gatewayPost("risk", "/blacklist", { action: "REMOVE", userId: uid.value });
+    const data = await gatewayPost("risk", "/blacklist", { action: "REMOVE", cardNo: targetCardNo.value, pin: targetPin.value });
     ids.value = data.userIds || [];
     ElMessage.success(data.message || "已移除");
   } catch {

@@ -15,6 +15,10 @@ public class TransactionEntity {
     private Long fromUserId;
     @Column(name = "to_user_id")
     private Long toUserId;
+    @Column(name = "from_account_id")
+    private Long fromAccountId;
+    @Column(name = "to_account_id")
+    private Long toAccountId;
     private BigDecimal amount;
     private String type;
     private String status;
@@ -28,6 +32,10 @@ public class TransactionEntity {
     public void setFromUserId(Long fromUserId) { this.fromUserId = fromUserId; }
     public Long getToUserId() { return toUserId; }
     public void setToUserId(Long toUserId) { this.toUserId = toUserId; }
+    public Long getFromAccountId() { return fromAccountId; }
+    public void setFromAccountId(Long fromAccountId) { this.fromAccountId = fromAccountId; }
+    public Long getToAccountId() { return toAccountId; }
+    public void setToAccountId(Long toAccountId) { this.toAccountId = toAccountId; }
     public BigDecimal getAmount() { return amount; }
     public void setAmount(BigDecimal amount) { this.amount = amount; }
     public String getType() { return type; }

@@ -7,10 +7,13 @@
     </header>
 
     <div class="svc-panel">
-      <el-form :inline="true" @submit.prevent>
-        <el-form-item :label="L.userId">
-          <el-input-number v-model="form.userId" :min="1" size="large" />
-        </el-form-item>
+      <el-form label-width="100px" class="form-block" @submit.prevent>
+        <CardAuthFields
+          v-model:cardNo="form.cardNo"
+          v-model:pin="form.pin"
+          :card-label="L.cardNo"
+          :pin-label="L.pin"
+        />
         <el-form-item>
           <el-button type="primary" size="large" :loading="loading" @click="query">{{ L.gen }}</el-button>
         </el-form-item>
@@ -23,13 +26,13 @@
         <el-table-column prop="period" :label="L.colPeriod" width="80" />
         <el-table-column prop="dueDate" :label="L.colDue" width="120" />
         <el-table-column prop="principal" :label="L.colPrincipal" width="120">
-          <template #default="{ row }">? {{ fmt(row.principal) }}</template>
+          <template #default="{ row }">¥ {{ fmt(row.principal) }}</template>
         </el-table-column>
         <el-table-column prop="interest" :label="L.colInterest" width="120">
-          <template #default="{ row }">? {{ fmt(row.interest) }}</template>
+          <template #default="{ row }">¥ {{ fmt(row.interest) }}</template>
         </el-table-column>
         <el-table-column prop="totalPayment" :label="L.colTotal" width="120">
-          <template #default="{ row }">? {{ fmt(row.totalPayment) }}</template>
+          <template #default="{ row }">¥ {{ fmt(row.totalPayment) }}</template>
         </el-table-column>
         <el-table-column prop="status" :label="L.colStatus" width="100">
           <template #default="{ row }">
@@ -47,12 +50,16 @@
 import { ref } from "vue";
 import { ElMessage } from "element-plus";
 import { gatewayPost } from "@/api";
+import CardAuthFields from "@/components/CardAuthFields.vue";
 
 const L = {
   eyebrow: "\u8d37\u6b3e\u670d\u52a1",
   title: "\u8fd8\u6b3e\u8ba1\u5212",
-  lead: "POST /repaymentPlan\uFF0c\u6309\u7528\u6237\u6c47\u603b\u6240\u6709\u5728\u8d37\u501f\u636e\u7684\u671f\u4f9b\u8ba1\u5212\uFF08\u6f14\u793a\u7b97\u6cd5\uFF09\u3002",
-  userId: "\u7528\u6237 ID",
+  lead: "",
+  cardNo: "\u5361\u53f7",
+  cardNoPh: "\u8f93\u5165\u94f6\u884c\u5361\u53f7\uFF08\u4ec5\u6570\u5b57\uFF09",
+  pin: "\u5361\u5bc6\u7801",
+  pinPh: "\u6f14\u793a\u9ed8\u8ba4\uFF1a123456",
   gen: "\u751f\u6210\u8ba1\u5212",
   colLoan: "\u501f\u636e\u53f7",
   colPeriod: "\u671f\u6b21",
@@ -67,7 +74,7 @@ const L = {
   fail: "\u67e5\u8be2\u5931\u8d25"
 };
 
-const form = ref({ userId: Number(localStorage.getItem("bank_user_id") || 1) });
+const form = ref({ cardNo: "", pin: "" });
 const plans = ref([]);
 const loading = ref(false);
 
@@ -86,3 +93,9 @@ const query = async () => {
   }
 };
 </script>
+
+<style scoped>
+.form-block {
+  max-width: 520px;
+}
+</style>

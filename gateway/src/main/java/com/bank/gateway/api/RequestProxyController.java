@@ -23,14 +23,16 @@ public class RequestProxyController {
             "loan", "http://localhost:8084",
             "risk", "http://localhost:8085",
             "report", "http://localhost:8086",
-            "merchant", "http://localhost:8087"
+            "merchant", "http://localhost:8087",
+            "dbadmin", "http://localhost:8088"
     );
 
     @PostMapping("/api/request")
     public Mono<ResponseEntity<String>> request(@RequestParam("service") String service,
                                                 @RequestParam("path") String path,
                                                 @RequestParam(value = "method", defaultValue = "POST") String method,
-                                                @RequestBody(required = false) String body) {
+                                                @RequestBody(required = false) String body,
+                                                @RequestHeader(value = "X-Db-Admin-Token", required = false) String dbAdminToken) {
         String base = SERVICE_MAP.get(service);
         if (!StringUtils.hasText(base)) {
             return Mono.just(ResponseEntity.badRequest().body("unknown service"));
@@ -43,6 +45,9 @@ public class RequestProxyController {
         }
         String url = base + (path.startsWith("/") ? path : "/" + path);
         WebClient.RequestBodySpec spec = client.method(httpMethod).uri(url);
+        if (StringUtils.hasText(dbAdminToken)) {
+            spec = spec.header("X-Db-Admin-Token", dbAdminToken);
+        }
         if (body != null && !body.isBlank()) {
             return spec.contentType(MediaType.APPLICATION_JSON)
                     .bodyValue(body)

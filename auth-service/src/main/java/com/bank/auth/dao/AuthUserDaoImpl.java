@@ -15,8 +15,18 @@ public class AuthUserDaoImpl extends AuthUserDao {
     }
 
     @Override
-    public Optional<User> findByUsername(String username) {
-        return userRepository.findByUsername(username);
+    public Optional<User> findByPhone(String phone) {
+        return userRepository.findByPhone(phone);
+    }
+
+    @Override
+    public Optional<User> findByBizUserId(String bizUserId) {
+        return userRepository.findByBizUserId(bizUserId);
+    }
+
+    @Override
+    public Optional<User> findByIdNumber(String idNumber) {
+        return userRepository.findByIdNumber(idNumber);
     }
 
     @Override

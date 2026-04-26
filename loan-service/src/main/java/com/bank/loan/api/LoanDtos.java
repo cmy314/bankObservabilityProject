@@ -8,9 +8,10 @@ import java.math.BigDecimal;
 import java.util.List;
 
 public class LoanDtos {
-    public record CreditLimitRequest(@NotNull Long userId) {}
+    public record CreditLimitRequest(@NotBlank String cardNo, @NotBlank String pin) {}
 
     public record CreditLimitResponse(
+            String cardNo,
             Long userId,
             BigDecimal creditLimit,
             BigDecimal usedAmount,
@@ -20,7 +21,8 @@ public class LoanDtos {
     ) {}
 
     public record BorrowRequest(
-            @NotNull Long userId,
+            @NotBlank String cardNo,
+            @NotBlank String pin,
             @NotNull @Min(1) BigDecimal amount,
             @NotBlank String purpose,
             @Min(1) Integer months
@@ -35,7 +37,7 @@ public class LoanDtos {
             String status
     ) {}
 
-    public record RepaymentPlanRequest(@NotNull Long userId) {}
+    public record RepaymentPlanRequest(@NotBlank String cardNo, @NotBlank String pin) {}
 
     public record RepaymentItem(
             Long loanId,
@@ -47,5 +49,5 @@ public class LoanDtos {
             String status
     ) {}
 
-    public record RepaymentPlanResponse(Long userId, List<RepaymentItem> plans) {}
+    public record RepaymentPlanResponse(String cardNo, Long userId, List<RepaymentItem> plans) {}
 }

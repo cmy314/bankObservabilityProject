@@ -3,14 +3,11 @@
     <header class="svc-hero">
       <p class="svc-eyebrow">风控服务</p>
       <h1 class="svc-title">交易拦截</h1>
-      <p class="svc-lead">POST /intercept，根据黑名单与金额阈值返回是否放行及风险评分。</p>
     </header>
 
     <div class="svc-panel">
       <el-form :model="form" label-width="100px" class="form-max">
-        <el-form-item label="用户 ID">
-          <el-input-number v-model="form.userId" :min="1" size="large" />
-        </el-form-item>
+        <CardAuthFields v-model:cardNo="form.cardNo" v-model:pin="form.pin" />
         <el-form-item label="交易金额">
           <el-input-number v-model="form.amount" :min="0" :precision="2" size="large" />
         </el-form-item>
@@ -48,9 +45,11 @@
 import { ref } from "vue";
 import { ElMessage } from "element-plus";
 import { gatewayPost } from "@/api";
+import CardAuthFields from "@/components/CardAuthFields.vue";
 
 const form = ref({
-  userId: Number(localStorage.getItem("bank_user_id") || 1),
+  cardNo: "",
+  pin: "",
   amount: 1000,
   scene: "TRANSFER"
 });
@@ -75,7 +74,8 @@ const check = async () => {
   loading.value = true;
   try {
     result.value = await gatewayPost("risk", "/intercept", {
-      userId: form.value.userId,
+      cardNo: form.value.cardNo,
+      pin: form.value.pin,
       scene: form.value.scene,
       amount: form.value.amount
     });

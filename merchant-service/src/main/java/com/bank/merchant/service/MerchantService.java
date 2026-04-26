@@ -14,4 +14,6 @@ public abstract class MerchantService {
     public abstract MerchantDtos.RateTableResponse rateTable(MerchantDtos.RateTableRequest request);
 
     public abstract MerchantDtos.SettlementOverviewResponse settlementOverview(MerchantDtos.SettlementOverviewRequest request);
+
+    public abstract MerchantDtos.RecordPaymentResponse recordPayment(MerchantDtos.RecordPaymentRequest request);
 }

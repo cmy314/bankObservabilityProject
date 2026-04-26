@@ -3,7 +3,6 @@
     <header class="svc-hero">
       <p class="svc-eyebrow">风控服务</p>
       <h1 class="svc-title">风控规则</h1>
-      <p class="svc-lead">POST /ruleList 拉取规则；切换开关调用 /toggleRule，状态保存在 risk-service 内存中。</p>
     </header>
 
     <div class="svc-panel">

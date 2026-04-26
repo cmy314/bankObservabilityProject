@@ -2,6 +2,7 @@ package com.bank.risk.service;
 
 import com.bank.risk.api.RiskDtos;
 import com.bank.risk.dao.RiskDao;
+import com.bank.risk.security.CardUserAuth;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -12,9 +13,11 @@ public class RiskServiceImpl extends RiskService {
     private static final BigDecimal LARGE_AMOUNT = new BigDecimal("50000");
 
     private final RiskDao riskDao;
+    private final CardUserAuth cardUserAuth;
 
-    public RiskServiceImpl(RiskDao riskDao) {
+    public RiskServiceImpl(RiskDao riskDao, CardUserAuth cardUserAuth) {
         this.riskDao = riskDao;
+        this.cardUserAuth = cardUserAuth;
     }
 
     @Override
@@ -30,8 +33,12 @@ public class RiskServiceImpl extends RiskService {
 
     @Override
     public RiskDtos.InterceptResponse intercept(RiskDtos.InterceptRequest request) {
+        long userId = cardUserAuth.verifyAndResolveUserId(request.cardNo(), request.pin());
+        if (request.amount() == null) {
+            throw new IllegalArgumentException("amount 不能为空");
+        }
         int score = 12;
-        if (riskDao.getBlacklist().contains(request.userId())) {
+        if (riskDao.getBlacklist().contains(userId)) {
             return new RiskDtos.InterceptResponse(true, false, "命中黑名单，交易拦截", "HIGH", 96);
         }
         if (request.amount().compareTo(LARGE_AMOUNT) > 0) {
@@ -51,14 +58,12 @@ public class RiskServiceImpl extends RiskService {
             List<Long> ids = riskDao.getBlacklist().stream().toList();
             return new RiskDtos.BlacklistResponse(ids, "当前黑名单用户");
         }
-        if (request.userId() == null) {
-            throw new IllegalArgumentException("userId 不能为空");
-        }
+        long userId = cardUserAuth.verifyAndResolveUserId(request.cardNo(), request.pin());
         if ("ADD".equals(action)) {
-            return new RiskDtos.BlacklistResponse(riskDao.addBlacklist(request.userId()).stream().toList(), "加入黑名单成功");
+            return new RiskDtos.BlacklistResponse(riskDao.addBlacklist(userId).stream().toList(), "加入黑名单成功");
         }
         if ("REMOVE".equals(action)) {
-            return new RiskDtos.BlacklistResponse(riskDao.removeBlacklist(request.userId()).stream().toList(), "移出黑名单成功");
+            return new RiskDtos.BlacklistResponse(riskDao.removeBlacklist(userId).stream().toList(), "移出黑名单成功");
         }
         throw new IllegalArgumentException("action 仅支持 LIST、ADD 或 REMOVE");
     }

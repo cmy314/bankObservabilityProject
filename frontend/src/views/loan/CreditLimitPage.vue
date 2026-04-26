@@ -3,14 +3,11 @@
     <header class="svc-hero">
       <p class="svc-eyebrow">贷款服务</p>
       <h1 class="svc-title">授信额度</h1>
-      <p class="svc-lead">POST /creditLimit，返回总额度、已用、可用、信用等级与参考年化利率。</p>
     </header>
 
     <div class="svc-panel">
-      <el-form :inline="true" @submit.prevent>
-        <el-form-item label="用户 ID">
-          <el-input-number v-model="form.userId" :min="1" size="large" />
-        </el-form-item>
+      <el-form label-width="100px" class="form-block" @submit.prevent>
+        <CardAuthFields v-model:cardNo="form.cardNo" v-model:pin="form.pin" />
         <el-form-item>
           <el-button type="primary" size="large" :loading="loading" @click="query">查询</el-button>
         </el-form-item>
@@ -44,8 +41,9 @@
 import { ref } from "vue";
 import { ElMessage } from "element-plus";
 import { gatewayPost } from "@/api";
+import CardAuthFields from "@/components/CardAuthFields.vue";
 
-const form = ref({ userId: Number(localStorage.getItem("bank_user_id") || 1) });
+const form = ref({ cardNo: "", pin: "" });
 const result = ref(null);
 const loading = ref(false);
 
@@ -74,5 +72,8 @@ const query = async () => {
 .money {
   color: #059669;
   font-weight: 600;
+}
+.form-block {
+  max-width: 520px;
 }
 </style>

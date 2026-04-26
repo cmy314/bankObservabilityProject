@@ -4,6 +4,16 @@ server:
 spring:
   application:
     name: loan-service
+  datasource:
+    url: jdbc:mysql://localhost:3306/bank_demo?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
+    username: bank
+    password: bank123
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        format_sql: true
 
 management:
   endpoints:
