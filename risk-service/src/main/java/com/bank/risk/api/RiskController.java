@@ -17,13 +17,19 @@ public class RiskController {
     }
 
     @PostMapping("/ruleList")
-    public ResponseEntity<RiskDtos.RuleListResponse> ruleList() {
-        return ResponseEntity.ok(riskService.ruleList());
+    public ResponseEntity<RiskDtos.RuleListResponse> ruleList(@Valid @RequestBody RiskDtos.RuleListRequest request) {
+        return ResponseEntity.ok(riskService.ruleList(request));
     }
 
     @PostMapping("/toggleRule")
     public ResponseEntity<RiskDtos.ToggleRuleResponse> toggleRule(@Valid @RequestBody RiskDtos.ToggleRuleRequest request) {
         return ResponseEntity.ok(riskService.toggleRule(request));
+    }
+
+    @PostMapping("/updateRuleThreshold")
+    public ResponseEntity<RiskDtos.UpdateRuleThresholdResponse> updateRuleThreshold(
+            @Valid @RequestBody RiskDtos.UpdateRuleThresholdRequest request) {
+        return ResponseEntity.ok(riskService.updateRuleThreshold(request));
     }
 
     @PostMapping("/intercept")

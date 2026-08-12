@@ -1,0 +1,149 @@
+<mxfile host="app.diagrams.net" modified="2026-05-19T00:00:00.000Z" agent="bank-observability-docs" version="22.1.0" type="device">
+  <diagram id="arch" name="1-系统架构图">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="L1" value="接入层" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="200" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="V1" value="浏览器 / 用户" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="L1">
+          <mxGeometry x="8" y="34" width="84" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="V2" value="Vue 前端" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="L1">
+          <mxGeometry x="108" y="34" width="84" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="V3" value="Locust 压测" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="L1">
+          <mxGeometry x="58" y="78" width="84" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="GW" value="Spring Cloud Gateway&#xa;:8080" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="300" y="70" width="160" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="L1" target="GW">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="SVC" value="业务微服务 (Spring Boot 3)&#xa;auth 8081 | account 8082 | txn 8083&#xa;loan 8084 | risk 8085 | rpt 8086 | mer 8087" style="rounded=1;whiteSpace=wrap;html=1;align=center;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="520" y="50" width="320" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" style="edgeStyle=orthogonalEdgeStyle;html=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="GW" target="SVC">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="DB" value="MySQL&#xa;bank_demo" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=12;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="920" y="60" width="80" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" style="edgeStyle=orthogonalEdgeStyle;html=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="SVC" target="DB">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="MM" value="Micrometer&#xa;/actuator/prometheus" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="560" y="200" width="140" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" style="edgeStyle=orthogonalEdgeStyle;html=1;dashed=1;exitX=0.5;exitY=1;entryX=0.35;entryY=0;" edge="1" parent="1" source="SVC" target="MM">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PROM" value="Prometheus&#xa;scrape" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="300" y="280" width="120" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" style="edgeStyle=orthogonalEdgeStyle;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;dashed=1;" edge="1" parent="1" source="MM" target="PROM">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="GRAF" value="Grafana&#xa;(可选)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="120" y="280" width="100" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" style="edgeStyle=orthogonalEdgeStyle;html=1;exitX=0;exitY=0.5;entryX=1;entryY=0.5;dashed=1;" edge="1" parent="1" source="PROM" target="GRAF">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PY" value="Python analytics&#xa;IF + 短窗容量&#xa;(离线)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="520" y="390" width="160" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="CSV" value="公开 CSV&#xa;v2021" style="shape=note;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;size=14;" vertex="1" parent="1">
+          <mxGeometry x="760" y="390" width="100" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" style="edgeStyle=orthogonalEdgeStyle;html=1;exitX=0.5;exitY=1;entryX=1;entryY=0.5;" edge="1" parent="1" source="CSV" target="PY">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" style="edgeStyle=orthogonalEdgeStyle;html=1;dashed=1;exitX=0.5;exitY=1;entryX=0;entryY=0.5;" edge="1" parent="1" source="PROM" target="PY">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="LEG" value="导出 PNG：draw.io 菜单「文件 → 导出为 → PNG」" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=11;fontColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="40" y="500" width="400" height="24" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="dfd0" name="2-DFD-0层上下文">
+    <mxGraphModel dx="900" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="E1" value="用户/前端" style="shape=umlActor;verticalLabelPosition=bottom;html=1;verticalAlign=top;outlineConnect=0;" vertex="1" parent="1">
+          <mxGeometry x="80" y="120" width="30" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="E2" value="压测工具" style="shape=umlActor;verticalLabelPosition=bottom;html=1;verticalAlign=top;outlineConnect=0;" vertex="1" parent="1">
+          <mxGeometry x="80" y="220" width="30" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="E3" value="研究人员" style="shape=umlActor;verticalLabelPosition=bottom;html=1;verticalAlign=top;outlineConnect=0;" vertex="1" parent="1">
+          <mxGeometry x="80" y="320" width="30" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="E4" value="公开数据集" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="40" y="420" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="P0" value="0&#xa;银行仿真系统 +&#xa;观测与离线分析" style="ellipse;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="320" y="200" width="200" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="d1" value="HTTP 业务请求" style="endArrow=classic;html=1;exitX=1;exitY=0.5;entryX=0;entryY=0.35;" edge="1" parent="1" source="E1" target="P0">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="d2" value="负载压力" style="endArrow=classic;html=1;" edge="1" parent="1" source="E2" target="P0">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="d3" value="配置/脚本" style="endArrow=classic;html=1;" edge="1" parent="1" source="E3" target="P0">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="d4" value="CSV 训练数据" style="endArrow=classic;html=1;" edge="1" parent="1" source="E4" target="P0">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="d5" value="响应/页面" style="endArrow=classic;html=1;dashed=1;startArrow=classic;exitX=0;exitY=0.35;entryX=1;entryY=0.2;" edge="1" parent="1" source="P0" target="E1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="d6" value="指标/模型产出" style="endArrow=classic;html=1;dashed=1;startArrow=classic;" edge="1" parent="1" source="P0" target="E3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="ml" name="3-ML数据流">
+    <mxGraphModel dx="1000" dy="700" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="I1" value="MSRT CSV" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;" vertex="1" parent="1">
+          <mxGeometry x="40" y="80" width="100" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="I2" value="MSResource" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;" vertex="1" parent="1">
+          <mxGeometry x="40" y="140" width="100" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="I4" value="Prometheus&#xa;导出(验证)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="200" width="100" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="P1" value="pivot + merge&#xa;特征工程" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;" vertex="1" parent="1">
+          <mxGeometry x="220" y="100" width="120" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="P2" value="IF + P95&#xa;+ 短窗容量" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;" vertex="1" parent="1">
+          <mxGeometry x="400" y="100" width="130" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="O1" value="joblib / 图" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="600" y="90" width="100" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="O2" value="capacity csv" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="600" y="160" width="100" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="m1" style="endArrow=classic;html=1;" edge="1" parent="1" source="I1" target="P1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="m2" style="endArrow=classic;html=1;" edge="1" parent="1" source="I2" target="P1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="m4" style="endArrow=classic;html=1;dashed=1;" edge="1" parent="1" source="I4" target="P1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="m5" style="endArrow=classic;html=1;" edge="1" parent="1" source="P1" target="P2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="m6" style="endArrow=classic;html=1;" edge="1" parent="1" source="P2" target="O1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="m7" style="endArrow=classic;html=1;" edge="1" parent="1" source="P2" target="O2"><mxGeometry relative="1" as="geometry" /></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

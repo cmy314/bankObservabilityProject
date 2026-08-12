@@ -9,11 +9,16 @@ spring:
     username: bank
     password: bank123
   jpa:
+    database-platform: org.hibernate.dialect.MySQLDialect
     hibernate:
       ddl-auto: update
     properties:
       hibernate:
         format_sql: true
+
+bank:
+  workload:
+    enabled: true  # false 时关闭全部接口人工延迟
 
 management:
   endpoints:

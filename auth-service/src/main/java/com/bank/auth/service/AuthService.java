@@ -6,4 +6,6 @@ public abstract class AuthService {
     public abstract AuthDtos.AuthResponse register(AuthDtos.RegisterRequest request);
 
     public abstract AuthDtos.AuthResponse login(AuthDtos.LoginRequest request);
+
+    public abstract AuthDtos.OpenAccountResponse openAccount(AuthDtos.OpenAccountRequest request);
 }

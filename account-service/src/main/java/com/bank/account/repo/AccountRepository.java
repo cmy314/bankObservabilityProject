@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Optional;
 
 public interface AccountRepository extends JpaRepository<AccountEntity, Long> {
-    List<AccountEntity> findByIdNumberOrderByIdAsc(String idNumber);
+    List<AccountEntity> findByBizUserIdOrderByIdAsc(String bizUserId);
 
     Optional<AccountEntity> findByCardNo(String cardNo);
 }

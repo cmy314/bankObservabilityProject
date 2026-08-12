@@ -70,7 +70,7 @@
 <script setup>
 import { ref, onMounted, computed } from "vue";
 import { ElMessage } from "element-plus";
-import { gatewayPost } from "@/api";
+import { gatewayPost, getBizUserId } from "@/api";
 import PageCard from "@/components/PageCard.vue";
 
 const form = ref({
@@ -100,20 +100,11 @@ const resultRows = ref([]);
 const saveLoading = ref(false);
 
 const emptyHint = computed(() => {
-  if (getUserId() == null) {
+  if (getBizUserId() == null) {
     return "请先登录后再进入本页";
   }
   return "正在加载资料…";
 });
-
-function getUserId() {
-  const s = localStorage.getItem("bank_user_id");
-  if (s == null || s === "") {
-    return null;
-  }
-  const n = Number(s);
-  return Number.isFinite(n) && n > 0 ? n : null;
-}
 
 function maskCard(no) {
   if (!no || no.length < 4) {
@@ -167,8 +158,8 @@ function mapProfileToFormAndDisplay(data) {
 }
 
 const loadProfile = async (opts = { silent: false }) => {
-  const uid = getUserId();
-  if (uid == null) {
+  const bizUserId = getBizUserId();
+  if (bizUserId == null) {
     profileFetched.value = false;
     if (!opts.silent) {
       ElMessage.warning("请先登录");
@@ -179,7 +170,7 @@ const loadProfile = async (opts = { silent: false }) => {
     resultRows.value = [];
   }
   try {
-    const data = await gatewayPost("account", "/profile", { userId: uid });
+    const data = await gatewayPost("account", "/profile", { bizUserId });
     mapProfileToFormAndDisplay(data);
     profileFetched.value = true;
     if (!opts.silent) {
@@ -194,8 +185,8 @@ const loadProfile = async (opts = { silent: false }) => {
 };
 
 const submit = async () => {
-  const uid = getUserId();
-  if (uid == null) {
+  const bizUserId = getBizUserId();
+  if (bizUserId == null) {
     ElMessage.warning("请先登录");
     return;
   }
@@ -207,7 +198,7 @@ const submit = async () => {
   saveLoading.value = true;
   try {
     const data = await gatewayPost("account", "/updateProfile", {
-      userId: uid,
+      bizUserId,
       phone: form.value.phone,
       address: form.value.address,
       nationality: form.value.nationality,

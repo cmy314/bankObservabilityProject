@@ -39,7 +39,7 @@
         <span class="panel-hint"></span>
       </div>
       <div class="tiles">
-        <div v-for="t in tiles" :key="t.title" class="tile">
+        <div v-for="t in visibleTiles" :key="t.title" class="tile">
           <div class="tile-title">{{ t.title }}</div>
           <ul>
             <li v-for="f in t.items" :key="f">{{ f }}</li>
@@ -51,12 +51,24 @@
 </template>
 
 <script setup>
-const tiles = [
+import { computed } from "vue";
+
+const allTiles = [
+  { title: "账户服务", items: ["查询余额", "开户", "更新资料"] },
   { title: "交易服务", items: ["转账", "支付（联动清结算）", "查询流水"] },
   { title: "贷款服务", items: ["授信额度", "借款申请", "还款计划"] },
   { title: "风控服务", items: ["风控规则", "交易拦截", "黑名单"] },
   { title: "商户服务", items: ["商户接入", "费率管理", "清结算"] }
 ];
+
+const isRiskAdmin = computed(() => localStorage.getItem("bank_is_admin") === "1");
+
+const visibleTiles = computed(() => {
+  if (!isRiskAdmin.value) {
+    return allTiles.filter((t) => t.title !== "风控服务");
+  }
+  return allTiles;
+});
 </script>
 
 <style scoped>

@@ -1,0 +1,130 @@
+<mxfile host="app.diagrams.net" agent="bank-observability-docs" version="22.1.0" type="device">
+  <diagram id="deploy-arch" name="部署架构图（论文版）">
+    <mxGraphModel dx="1100" dy="780" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="900" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="银行交易仿真系统 — 部署架构" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=18;fontStyle=1;fontColor=#212121;" vertex="1" parent="1">
+          <mxGeometry x="400" y="20" width="600" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="host" value="宿主机 / 实验环境（Windows 或 Linux）" style="swimlane;fontStyle=1;startSize=28;fillColor=#FAFAFA;strokeColor=#9E9E9E;rounded=1;fontSize=12;fontColor=#424242;" vertex="1" parent="1">
+          <mxGeometry x="40" y="70" width="1320" height="780" as="geometry" />
+        </mxCell>
+        <mxCell id="L_USER" value="接入与负载" style="swimlane;fontStyle=1;startSize=24;fillColor=#ECEFF1;strokeColor=#607D8B;rounded=1;fontSize=11;" vertex="1" parent="host">
+          <mxGeometry x="24" y="44" width="300" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="U1" value="浏览器 / 柜员" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#607D8B;fontSize=11;" vertex="1" parent="L_USER">
+          <mxGeometry x="16" y="36" width="120" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="U2" value="Vue 3 前端&#xa;npm run dev :5173" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#607D8B;fontSize=11;" vertex="1" parent="L_USER">
+          <mxGeometry x="156" y="36" width="128" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="U3" value="Locust 压测&#xa;load-test/" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF9C4;strokeColor=#F9A825;fontSize=11;" vertex="1" parent="L_USER">
+          <mxGeometry x="86" y="88" width="128" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="L_APP" value="业务运行时（本机 JVM 进程）" style="swimlane;fontStyle=1;startSize=24;fillColor=#E3F2FD;strokeColor=#1565C0;rounded=1;fontSize=11;" vertex="1" parent="host">
+          <mxGeometry x="348" y="44" width="520" height="200" as="geometry" />
+        </mxCell>
+        <mxCell id="GW" value="API 网关&#xa;gateway :8080" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#BBDEFB;strokeColor=#1565C0;fontStyle=1;fontSize=11;" vertex="1" parent="L_APP">
+          <mxGeometry x="190" y="40" width="140" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="MS" value="微服务集群 Spring Boot 3 / Java 17&#xa;auth:8081  account:8082  transaction:8083  loan:8084&#xa;risk:8085  report:8086  merchant:8087" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1976D2;fontSize=10;align=left;spacingLeft=8;" vertex="1" parent="L_APP">
+          <mxGeometry x="24" y="108" width="472" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="L_DATA" value="数据层" style="swimlane;fontStyle=1;startSize=24;fillColor=#FFEBEE;strokeColor=#C62828;rounded=1;fontSize=11;" vertex="1" parent="host">
+          <mxGeometry x="892" y="44" width="180" height="200" as="geometry" />
+        </mxCell>
+        <mxCell id="MYSQL" value="MySQL 8&#xa;docker :3306&#xa;库 bank_demo" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=12;fillColor=#FFCDD2;strokeColor=#C62828;fontSize=11;" vertex="1" parent="L_DATA">
+          <mxGeometry x="40" y="48" width="100" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="L_DOCKER" value="Docker Compose 基础设施" style="swimlane;fontStyle=1;startSize=24;fillColor=#E8F5E9;strokeColor=#2E7D32;rounded=1;fontSize=11;" vertex="1" parent="host">
+          <mxGeometry x="24" y="268" width="640" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="PROM" value="Prometheus&#xa;:9090&#xa;scrape 15s" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#C8E6C9;strokeColor=#2E7D32;fontStyle=1;fontSize=11;" vertex="1" parent="L_DOCKER">
+          <mxGeometry x="24" y="48" width="130" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="RULES" value="告警规则&#xa;rules.yml" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#2E7D32;fontSize=11;" vertex="1" parent="L_DOCKER">
+          <mxGeometry x="180" y="48" width="100" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="GRAF" value="Grafana&#xa;:3000&#xa;大盘 + 告警" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#2E7D32;fontSize=11;" vertex="1" parent="L_DOCKER">
+          <mxGeometry x="304" y="48" width="120" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="VOL" value="持久卷&#xa;mysql_data&#xa;prometheus_data&#xa;grafana_data" style="shape=note;whiteSpace=wrap;html=1;size=14;fillColor=#F1F8E9;strokeColor=#558B2F;fontSize=10;" vertex="1" parent="L_DOCKER">
+          <mxGeometry x="448" y="40" width="168" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="ACT" value="Micrometer&#xa;/actuator/prometheus" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#EF6C00;dashed=1;dashPattern=6 6;fontSize=10;" vertex="1" parent="L_DOCKER">
+          <mxGeometry x="24" y="140" width="160" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="SCRAPE" value="抓取目标&#xa;host.docker.internal:8080–8087" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#EF6C00;fontSize=10;" vertex="1" parent="L_DOCKER">
+          <mxGeometry x="208" y="140" width="200" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="L_ML" value="离线分析（Python，本机或 Kaggle）" style="swimlane;fontStyle=1;startSize=24;fillColor=#FFF8E1;strokeColor=#EF6C00;rounded=1;fontSize=11;" vertex="1" parent="host">
+          <mxGeometry x="692" y="268" width="604" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="CSV" value="Alibaba v2021&#xa;多分片 CSV" style="shape=note;whiteSpace=wrap;html=1;size=12;fillColor=#FFFFFF;strokeColor=#EF6C00;fontSize=10;" vertex="1" parent="L_ML">
+          <mxGeometry x="20" y="48" width="100" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="ANALYTICS" value="bank-analytics&#xa;v2021-shards / merge-train" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFE0B2;strokeColor=#EF6C00;fontSize=10;" vertex="1" parent="L_ML">
+          <mxGeometry x="140" y="48" width="150" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="MODEL" value="if_v2021.joblib&#xa;容量系数 αβγδ" style="shape=note;whiteSpace=wrap;html=1;size=12;fillColor=#FFFFFF;strokeColor=#EF6C00;fontSize=10;" vertex="1" parent="L_ML">
+          <mxGeometry x="310" y="48" width="120" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="INFER" value="验证推理&#xa;Prometheus 导出宽表&#xa;+ 模型打分" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#EF6C00;fontSize=10;" vertex="1" parent="L_ML">
+          <mxGeometry x="450" y="48" width="140" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="ALERT_ML" value="联合告警&#xa;P95 | IF | 容量触线" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFECB3;strokeColor=#FF8F00;fontStyle=1;fontSize=10;" vertex="1" parent="L_ML">
+          <mxGeometry x="200" y="140" width="200" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="LEGEND" value="实线：业务请求 / JDBC&#xa;虚线：指标采集与告警&#xa;部署：docker-compose up -d + 本机启动各微服务与前端" style="text;html=1;strokeColor=none;fillColor=#F5F5F5;align=left;verticalAlign=top;fontSize=10;fontColor=#616161;rounded=1;spacingLeft=8;spacingTop=6;" vertex="1" parent="host">
+          <mxGeometry x="24" y="520" width="1272" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#546E7A;strokeWidth=1;" edge="1" parent="host" source="U2" target="GW">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#F9A825;strokeWidth=1;" edge="1" parent="host" source="U3" target="GW">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#1565C0;" edge="1" parent="host" source="GW" target="MS">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#C62828;" edge="1" parent="host" source="MS" target="MYSQL">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;strokeColor=#EF6C00;" edge="1" parent="host" source="MS" target="ACT">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;strokeColor=#2E7D32;" edge="1" parent="host" source="ACT" target="SCRAPE">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;strokeColor=#2E7D32;" edge="1" parent="host" source="SCRAPE" target="PROM">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;strokeColor=#2E7D32;" edge="1" parent="host" source="PROM" target="GRAF">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e9" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;strokeColor=#2E7D32;" edge="1" parent="host" source="RULES" target="PROM">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;strokeColor=#EF6C00;" edge="1" parent="host" source="PROM" target="INFER">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e11" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#EF6C00;" edge="1" parent="host" source="CSV" target="ANALYTICS">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e12" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#EF6C00;" edge="1" parent="host" source="ANALYTICS" target="MODEL">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e13" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#EF6C00;" edge="1" parent="host" source="MODEL" target="INFER">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e14" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#FF8F00;" edge="1" parent="host" source="INFER" target="ALERT_ML">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e15" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;strokeColor=#FF8F00;" edge="1" parent="host" source="ALERT_ML" target="GRAF">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

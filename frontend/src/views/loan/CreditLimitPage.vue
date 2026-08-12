@@ -16,7 +16,7 @@
 
     <div v-if="result" class="svc-panel">
       <el-descriptions :column="2" border>
-        <el-descriptions-item label="用户 ID">{{ result.userId }}</el-descriptions-item>
+        <el-descriptions-item label="业务用户号">{{ result.userId }}</el-descriptions-item>
         <el-descriptions-item label="信用等级">
           <el-tag :type="tagType(result.creditLevel)">{{ result.creditLevel }}</el-tag>
         </el-descriptions-item>

@@ -12,7 +12,7 @@ public class LoanDtos {
 
     public record CreditLimitResponse(
             String cardNo,
-            Long userId,
+            String userId,
             BigDecimal creditLimit,
             BigDecimal usedAmount,
             BigDecimal availableAmount,
@@ -49,5 +49,5 @@ public class LoanDtos {
             String status
     ) {}
 
-    public record RepaymentPlanResponse(String cardNo, Long userId, List<RepaymentItem> plans) {}
+    public record RepaymentPlanResponse(String cardNo, String userId, List<RepaymentItem> plans) {}
 }

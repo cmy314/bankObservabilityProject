@@ -26,9 +26,19 @@ public class AuthController {
         return ResponseEntity.ok(authService.login(request));
     }
 
+    @PostMapping("/openAccount")
+    public ResponseEntity<AuthDtos.OpenAccountResponse> openAccount(@Valid @RequestBody AuthDtos.OpenAccountRequest request) {
+        try {
+            return ResponseEntity.ok(authService.openAccount(request));
+        } catch (IllegalStateException ex) {
+            return ResponseEntity.internalServerError()
+                    .body(new AuthDtos.OpenAccountResponse(null, "FAILED", ex.getMessage()));
+        }
+    }
+
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<AuthDtos.AuthResponse> handle(IllegalArgumentException ex) {
-        return ResponseEntity.badRequest().body(new AuthDtos.AuthResponse(null, null, null, ex.getMessage()));
+        return ResponseEntity.badRequest().body(new AuthDtos.AuthResponse(null, null, null, ex.getMessage(), null, false));
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)
@@ -38,7 +48,9 @@ public class AuthController {
                         null,
                         null,
                         null,
-                        "数据冲突：该手机号、证件号或卡号可能已被占用，请更换后重试"));
+                        "数据冲突：该手机号、证件号或卡号可能已被占用，请更换后重试",
+                        null,
+                        false));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -47,7 +59,7 @@ public class AuthController {
                 ? "注册参数不合法，请检查必填项与日期格式"
                 : ex.getBindingResult().getFieldErrors().get(0).getField()
                         + " " + ex.getBindingResult().getFieldErrors().get(0).getDefaultMessage();
-        return ResponseEntity.badRequest().body(new AuthDtos.AuthResponse(null, null, null, msg));
+        return ResponseEntity.badRequest().body(new AuthDtos.AuthResponse(null, null, null, msg, null, false));
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
@@ -57,6 +69,8 @@ public class AuthController {
                         null,
                         null,
                         null,
-                        "请求体格式错误，请检查证件有效期是否为合法日期 (YYYY-MM-DD)"));
+                        "请求体格式错误，请检查证件有效期是否为合法日期 (YYYY-MM-DD)",
+                        null,
+                        false));
     }
 }

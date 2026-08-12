@@ -20,27 +20,45 @@ public class MerchantDtos {
         }
     }
 
-    public record OnboardResponse(Long merchantId, String merchantName, String status, String category, String contact, String phone) {}
+    public record OnboardResponse(
+            Long merchantId,
+            String merchantCode,
+            String merchantName,
+            String status,
+            String category,
+            String contact,
+            String phone
+    ) {}
 
-    public record RateConfigRequest(@NotNull Long merchantId, @NotNull @Min(0) BigDecimal feeRate) {}
+    /** merchantId 可为内部主键（数字字符串）或业务商户号（如 M00001001） */
+    public record RateConfigRequest(@NotBlank String merchantId, @NotNull @Min(0) BigDecimal feeRate) {}
 
     public record RateConfigResponse(Long merchantId, BigDecimal feeRate, String message) {}
 
-    public record SettlementRequest(@NotNull Long merchantId, @NotNull @Min(1) BigDecimal amount) {}
+    public record SettlementRequest(@NotBlank String merchantId, @NotNull @Min(1) BigDecimal amount) {}
 
     public record SettlementResponse(Long merchantId, BigDecimal settleAmount, String cycle, String status, BigDecimal feeDeducted) {}
 
-    public record MerchantRow(Long merchantId, String merchantName, String category, BigDecimal feeRate, String status, String contact, String phone) {}
+    public record MerchantRow(
+            Long merchantId,
+            String merchantCode,
+            String merchantName,
+            String category,
+            BigDecimal feeRate,
+            String status,
+            String contact,
+            String phone
+    ) {}
 
     public record MerchantListResponse(List<MerchantRow> merchants) {}
 
-    public record RateTableRequest(@NotNull Long merchantId) {}
+    public record RateTableRequest(@NotBlank String merchantId) {}
 
     public record RateRow(String transactionType, String rateType, BigDecimal rateValue) {}
 
     public record RateTableResponse(Long merchantId, List<RateRow> rates) {}
 
-    public record SettlementOverviewRequest(@NotNull Long merchantId) {}
+    public record SettlementOverviewRequest(@NotBlank String merchantId) {}
 
     public record SettlementLedgerRow(
             String id,
@@ -65,7 +83,7 @@ public class MerchantDtos {
             List<SettlementLedgerRow> records
     ) {}
 
-    /** 交易服务调用：记录一笔支付，用于与清算总览联动（演示用内存账本） */
+    /** 交易服务回调：按库内费率试算手续费；清算总览以 transactions 流水为准 */
     public record RecordPaymentRequest(
             @NotNull Long merchantId,
             @NotNull @Min(1) BigDecimal amount,

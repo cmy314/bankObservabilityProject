@@ -1,0 +1,137 @@
+# Grafana 统一告警 — 与 Prometheus rules.yml 语义对齐（论文演示用）
+# 导入后可在 Grafana → Alerting → Alert rules 查看；联系点见 contact_points.yml
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: bank-observability
+    folder: Bank Demo
+    interval: 1m
+    rules:
+      - uid: bank_cpu_high
+        title: CPU 使用率过高（>70%）
+        condition: C
+        noDataState: NoData
+        execErrState: Error
+        for: 2m
+        annotations:
+          summary: 服务 CPU 超过容量警戒线
+          description: process_cpu_usage 持续高于 70%，与短窗容量预测阈值一致。
+        labels:
+          severity: warning
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: prometheus
+            model:
+              editorMode: code
+              expr: avg by (application) (process_cpu_usage)
+              instant: true
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: A
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params: [0.7]
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params: [A]
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              expression: A
+              type: classic_conditions
+              refId: C
+
+      - uid: bank_latency_p95
+        title: 交易服务 P95 延迟过高（>2s）
+        condition: C
+        noDataState: NoData
+        execErrState: Error
+        for: 2m
+        annotations:
+          summary: transaction-service P95 RT 超阈
+          description: 对应论文 P95 规则分支与突发型异常检测场景。
+        labels:
+          severity: warning
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: prometheus
+            model:
+              editorMode: code
+              expr: bank:http_latency_p95:5m{application="transaction-service"}
+              instant: true
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: A
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params: [2]
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params: [A]
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              expression: A
+              type: classic_conditions
+              refId: C
+
+      - uid: bank_service_down
+        title: 微服务不可达
+        condition: C
+        noDataState: Alerting
+        execErrState: Error
+        for: 1m
+        annotations:
+          summary: Prometheus 抓取失败
+        labels:
+          severity: critical
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 120
+              to: 0
+            datasourceUid: prometheus
+            model:
+              editorMode: code
+              expr: up{job=~"gateway|transaction-service|account-service"}
+              instant: true
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: A
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params: [1]
+                    type: lt
+                  operator:
+                    type: and
+                  query:
+                    params: [A]
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              expression: A
+              type: classic_conditions
+              refId: C

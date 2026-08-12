@@ -1,0 +1,4 @@
+data/financial_queries.csv
+data/zenodo_*.csv
+data/zenodo_locust_weights.json
+validation_run_log.txt

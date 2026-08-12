@@ -32,7 +32,8 @@
 
     <div v-if="resp" class="svc-panel">
       <el-descriptions :column="2" border>
-        <el-descriptions-item label="商户号">{{ resp.merchantId }}</el-descriptions-item>
+        <el-descriptions-item label="内部主键">{{ resp.merchantId }}</el-descriptions-item>
+        <el-descriptions-item label="业务商户号">{{ resp.merchantCode }}</el-descriptions-item>
         <el-descriptions-item label="状态">
           <el-tag type="success">{{ resp.status }}</el-tag>
         </el-descriptions-item>

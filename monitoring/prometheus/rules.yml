@@ -1,0 +1,120 @@
+# 银行仿真系统 — Prometheus 告警与 Recording 规则草案
+# 评估间隔与 prometheus.yml 中 evaluation_interval 一致（15s）
+# 论文/答辩：P95 规则 + 资源阈值 + 服务可用性；与 IF/容量告警在 Grafana 或离线推理层合并
+
+groups:
+  - name: bank_recording_rules
+    interval: 30s
+    rules:
+      # 各服务 HTTP QPS（1 分钟 rate）
+      - record: bank:http_qps:rate1m
+        expr: sum by (application) (rate(http_server_requests_seconds_count[1m]))
+
+      # 各服务 HTTP P95 延迟（秒）
+      - record: bank:http_latency_p95:5m
+        expr: |
+          histogram_quantile(0.95,
+            sum by (le, application) (
+              rate(http_server_requests_seconds_bucket[5m])
+            )
+          )
+
+      # 各服务 5xx 错误率
+      - record: bank:http_error_ratio:5m
+        expr: |
+          sum by (application) (rate(http_server_requests_seconds_count{status=~"5.."}[5m]))
+          /
+          sum by (application) (rate(http_server_requests_seconds_count[5m]))
+
+  - name: bank_alert_rules
+    rules:
+      # 服务不可达（scrape 失败）
+      - alert: BankServiceDown
+        expr: up{job=~"gateway|auth-service|account-service|transaction-service|loan-service|risk-service|report-service|merchant-service"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          category: availability
+        annotations:
+          summary: "微服务 {{ $labels.job }} 不可达"
+          description: "Prometheus 抓取 {{ $labels.instance }} 失败超过 1 分钟。"
+
+      # CPU 持续偏高（演示默认警戒线 70%，与容量模块一致）
+      - alert: BankHighCpuUsage
+        expr: avg by (application) (process_cpu_usage) > 0.70
+        for: 2m
+        labels:
+          severity: warning
+          category: resource
+        annotations:
+          summary: "{{ $labels.application }} CPU 使用率过高"
+          description: "process_cpu_usage 超过 70% 已持续 2 分钟，当前值 {{ $value | humanizePercentage }}。"
+
+      # JVM 内存占比偏高（警戒线 80%）
+      - alert: BankHighJvmMemory
+        expr: |
+          (
+            sum by (application) (jvm_memory_used_bytes{area="heap"})
+            /
+            sum by (application) (jvm_memory_max_bytes{area="heap"})
+          ) > 0.80
+        for: 2m
+        labels:
+          severity: warning
+          category: resource
+        annotations:
+          summary: "{{ $labels.application }} JVM 堆内存过高"
+          description: "堆内存使用率超过 80% 已持续 2 分钟。"
+
+      # HTTP P95 延迟过高（交易服务示例阈 2s，可按基线调整）
+      - alert: BankHighHttpLatencyP95
+        expr: bank:http_latency_p95:5m{application="transaction-service"} > 2
+        for: 2m
+        labels:
+          severity: warning
+          category: performance
+        annotations:
+          summary: "交易服务 P95 延迟过高"
+          description: "transaction-service HTTP P95 > 2s，当前 {{ $value }}s。"
+
+      # HTTP 错误率过高（突发异常）
+      - alert: BankHighHttpErrorRate
+        expr: bank:http_error_ratio:5m > 0.05
+        for: 1m
+        labels:
+          severity: warning
+          category: performance
+        annotations:
+          summary: "{{ $labels.application }} HTTP 5xx 错误率过高"
+          description: "5xx 占比超过 5% 已持续 1 分钟，当前 {{ $value | humanizePercentage }}。"
+
+      # QPS 突增（相对 15 分钟前翻倍，突发流量场景）
+      - alert: BankQpsSpike
+        expr: |
+          bank:http_qps:rate1m
+          >
+          2 * avg_over_time(bank:http_qps:rate1m[15m])
+          and bank:http_qps:rate1m > 1
+        for: 2m
+        labels:
+          severity: info
+          category: traffic
+        annotations:
+          summary: "{{ $labels.application }} QPS 突增"
+          description: "当前 QPS 约为 15 分钟均值的 2 倍以上，可用于突发型异常实验标注。"
+
+      # 连接池活跃连接偏高（HikariCP，若指标已暴露）
+      - alert: BankConnectionPoolHigh
+        expr: |
+          (
+            hikaricp_connections_active
+            /
+            hikaricp_connections_max
+          ) > 0.80
+        for: 2m
+        labels:
+          severity: warning
+          category: connection
+        annotations:
+          summary: "{{ $labels.application }} 连接池使用率过高"
+          description: "HikariCP 活跃连接超过最大值 80%（资源补充规则，不进 IF 四维）。"

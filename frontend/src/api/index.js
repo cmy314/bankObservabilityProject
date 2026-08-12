@@ -2,6 +2,22 @@ import axios from "axios";
 
 export const GATEWAY = "http://localhost:8080";
 
+/**
+ * 登录会话中的业务客户号（users.user_id，10 位数字）。localStorage key：bank_user_id。
+ * @returns {string | null}
+ */
+export function getBizUserId() {
+  const s = localStorage.getItem("bank_user_id");
+  if (s == null || s === "") {
+    return null;
+  }
+  const t = String(s).trim();
+  if (/^\d{10}$/.test(t)) {
+    return t;
+  }
+  return null;
+}
+
 export function parseBody(data) {
   if (data == null) {
     return data;

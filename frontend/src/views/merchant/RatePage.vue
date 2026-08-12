@@ -13,30 +13,30 @@
           <p class="hint">{{ L.hint }}</p>
           <el-form label-position="top">
             <el-form-item :label="L.merchantId">
-              <el-input v-model="cfg.merchantId" :min="1" size="large" style="width: 100%" />
+              <el-input-number
+                v-model="cfg.merchantId"
+                :min="1"
+                :controls="true"
+                size="large"
+                class="inp-num"
+              />
             </el-form-item>
             <el-form-item :label="L.newRate">
-              <el-input v-model="cfg.feeRate" :min="0" :max="0.05" :step="0.0001" :precision="4" size="large" style="width: 100%" />
+              <el-input-number
+                v-model="cfg.feeRate"
+                :min="0"
+                :max="0.05"
+                :step="0.0001"
+                :precision="4"
+                size="large"
+                class="inp-num"
+              />
             </el-form-item>
             <el-button type="primary" :loading="saving" @click="saveRate">{{ L.save }}</el-button>
           </el-form>
         </div>
       </el-col>
-      <el-col :xs="24" :md="14">
-        <div class="svc-panel">
-          <div class="head-row">
-            <h3 class="block-title">{{ L.blockTable }}</h3>
-            <el-button type="primary" plain :loading="loading" @click="load">{{ L.refresh }}</el-button>
-          </div>
-          <el-table :data="rates" stripe border style="width: 100%">
-            <el-table-column prop="transactionType" :label="L.colScene" min-width="140" />
-            <el-table-column prop="rateType" :label="L.colType" width="120" />
-            <el-table-column prop="rateValue" :label="L.colPct" width="120">
-              <template #default="{ row }">{{ row.rateValue }}%</template>
-            </el-table-column>
-          </el-table>
-        </div>
-      </el-col>
+
     </el-row>
   </div>
 </template>
@@ -74,11 +74,17 @@ const saving = ref(false);
 const load = async () => {
   loading.value = true;
   try {
-    const data = await gatewayPost("merchant", "/rateTable", { merchantId: cfg.value.merchantId });
+    const mid = Number(cfg.value.merchantId);
+    if (!Number.isFinite(mid) || mid < 1) {
+      ElMessage.warning("\u8bf7\u8f93\u5165\u6709\u6548\u7684\u5546\u6237 ID\uFF08\u6b63\u6574\u6570\uFF09");
+      rates.value = [];
+      return;
+    }
+    const data = await gatewayPost("merchant", "/rateTable", { merchantId: String(mid) });
     rates.value = data.rates || [];
     ElMessage.success(L.loadOk);
-  } catch {
-    ElMessage.error(L.loadFail);
+  } catch (e) {
+    ElMessage.error(e?.message || L.loadFail);
     rates.value = [];
   } finally {
     loading.value = false;
@@ -88,14 +94,24 @@ const load = async () => {
 const saveRate = async () => {
   saving.value = true;
   try {
+    const mid = Number(cfg.value.merchantId);
+    const rate = Number(cfg.value.feeRate);
+    if (!Number.isFinite(mid) || mid < 1) {
+      ElMessage.warning("\u8bf7\u8f93\u5165\u6709\u6548\u7684\u5546\u6237 ID\uFF08\u6b63\u6574\u6570\uFF09");
+      return;
+    }
+    if (!Number.isFinite(rate) || rate < 0) {
+      ElMessage.warning("\u8bf7\u8f93\u5165\u6709\u6548\u7684\u8d39\u7387\uFF08>=0\uFF09");
+      return;
+    }
     await gatewayPost("merchant", "/rateConfig", {
-      merchantId: cfg.value.merchantId,
-      feeRate: cfg.value.feeRate
+      merchantId: String(mid),
+      feeRate: rate
     });
     ElMessage.success(L.saveOk);
     await load();
-  } catch {
-    ElMessage.error(L.saveFail);
+  } catch (e) {
+    ElMessage.error(e?.message || L.saveFail);
   } finally {
     saving.value = false;
   }
@@ -114,6 +130,9 @@ onMounted(() => load());
   margin: 0 0 12px;
   font-size: 12px;
   color: var(--text-muted);
+}
+.inp-num {
+  width: 100%;
 }
 .head-row {
   display: flex;

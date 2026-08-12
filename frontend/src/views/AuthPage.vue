@@ -5,10 +5,10 @@
       <template #header>
         <div class="head">
           <div>
-            <h2>Bank Digital Console</h2>
-            <p>请使用手机号 + 密码登录；新用户请先完成注册并绑定银行卡。</p>
+            <h2>Bank</h2>
+            <p>请使用手机号及密码登录；新用户完成注册后，请在控制台「账户服务 · 开户」办理账户。</p>
           </div>
-          <el-tag type="primary" effect="dark" round>Gateway :8080</el-tag>
+          <el-tag type="primary" effect="dark" round></el-tag>
         </div>
       </template>
 
@@ -29,9 +29,6 @@
         <el-tab-pane label="注册" name="register">
           <el-scrollbar max-height="420px">
             <el-form :model="registerForm" label-width="100px" class="reg-form" @submit.prevent>
-              <el-form-item label="用户ID">
-                <el-input v-model="registerForm.bizUserId" placeholder="业务用户编号，唯一" />
-              </el-form-item>
               <el-form-item label="姓名">
                 <el-input v-model="registerForm.fullName" />
               </el-form-item>
@@ -75,20 +72,6 @@
               <el-form-item label="登录密码">
                 <el-input v-model="registerForm.password" type="password" show-password autocomplete="new-password" />
               </el-form-item>
-              <el-form-item label="绑定卡号">
-                <el-input v-model="registerForm.cardNo" inputmode="numeric" />
-              </el-form-item>
-              <el-form-item label="卡密">
-                <el-input
-                  v-model="registerForm.cardPin"
-                  type="password"
-                  show-password
-                  autocomplete="off"
-                  :name="`reg-cardpin-${regPinName}`"
-                  data-lpignore="true"
-                  placeholder="不自动填充，请手输"
-                />
-              </el-form-item>
               <el-form-item>
                 <el-button type="success" class="full" :loading="loading" @click="register">注册</el-button>
               </el-form-item>
@@ -111,11 +94,9 @@ const router = useRouter();
 const tab = ref("login");
 const loading = ref(false);
 
-const loginForm = ref({ phone: "13800000001", password: "123456" });
-const regPinName = Math.random().toString(36).slice(2, 10);
+const loginForm = ref({ phone: "181066688889", password: "123456" });
 
 const registerForm = ref({
-  bizUserId: "",
   fullName: "",
   idType: "身份证",
   idNumber: "",
@@ -125,16 +106,19 @@ const registerForm = ref({
   gender: "男",
   idExpiry: "",
   occupation: "",
-  password: "",
-  cardNo: "",
-  cardPin: ""
+  password: ""
 });
 
 const afterLogin = (data) => {
   localStorage.setItem("bank_logged_in", "1");
   localStorage.setItem("bank_username", data?.username || loginForm.value.phone);
-  localStorage.setItem("bank_user_id", String(data?.userId || 1));
+  const biz = data?.bizUserId != null ? String(data.bizUserId).trim() : "";
+  localStorage.setItem("bank_user_id", /^\d{10}$/.test(biz) ? biz : "");
+  localStorage.setItem("bank_is_admin", data?.admin === true ? "1" : "0");
   const redirect = typeof route.query.redirect === "string" ? route.query.redirect : "";
+  if (!/^\d{10}$/.test(biz)) {
+    ElMessage.warning("登录响应缺少有效客户号（bizUserId），请检查认证服务");
+  }
   router.replace(redirect && redirect.startsWith("/") ? redirect : "/home");
 };
 
@@ -162,7 +146,8 @@ const register = async () => {
   loading.value = true;
   try {
     const data = await gatewayPost("auth", "/register", { ...registerForm.value });
-    ElMessage.success(data?.message || "注册成功，请登录");
+    const extra = data?.bizUserId ? ` 客户号：${data.bizUserId}` : "";
+    ElMessage.success(`${data?.message || "注册成功"}${extra}`);
     tab.value = "login";
     loginForm.value.phone = registerForm.value.phone;
   } catch (e) {

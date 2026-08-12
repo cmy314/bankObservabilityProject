@@ -1,0 +1,14 @@
+# Grafana 11 — 告警联系点（答辩演示可改为 Webhook / 邮件）
+apiVersion: 1
+
+contactPoints:
+  - orgId: 1
+    name: bank-demo-default
+    receivers:
+      - uid: bank-demo-log
+        type: webhook
+        settings:
+          # 答辩演示：可替换为钉钉/企业微信机器人 URL，或留空后在 UI 手动改
+          url: http://host.docker.internal:9999/alerts
+          httpMethod: POST
+        disableResolveMessage: false

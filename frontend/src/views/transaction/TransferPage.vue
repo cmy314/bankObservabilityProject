@@ -34,9 +34,9 @@ import CardAuthFields from "@/components/CardAuthFields.vue";
 const form = ref({
   fromCardNo: "",
   pin: "",
-  toCardNo: "6217000012340002",
+  toCardNo: "629999999999999",
   amount: 100,
-  remark: "demo-transfer"
+  remark: "transfer"
 });
 const resultRows = ref([]);
 const loading = ref(false);

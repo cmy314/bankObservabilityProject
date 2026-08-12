@@ -21,10 +21,8 @@
         <el-table-column prop="type" label="类型" width="100" />
         <el-table-column prop="amount" label="金额" width="120" :formatter="fmtAmount" />
         <el-table-column prop="status" label="状态" width="100" />
-        <el-table-column prop="fromUserId" label="转出客户" width="100" />
-        <el-table-column prop="toUserId" label="转入客户" width="100" />
-        <el-table-column prop="fromAccountId" label="转出账户" width="100" />
-        <el-table-column prop="toAccountId" label="转入账户" width="100" />
+        <el-table-column prop="fromAccountId" label="转出账户ID" width="120" />
+        <el-table-column prop="toAccountId" label="转入账户ID" width="120" />
         <el-table-column prop="remark" label="备注" min-width="120" show-overflow-tooltip />
       </el-table>
     </template>
@@ -68,7 +66,7 @@ const submit = async () => {
     const list = data.records || [];
     summaryRows.value = [
       { label: "卡号", value: data.cardNo },
-      { label: "客户编号", value: data.userId != null ? String(data.userId) : "—" },
+      { label: "客户号", value: data.bizUserId != null ? String(data.bizUserId) : "—" },
       { label: "流水笔数", value: `${list.length} 笔` }
     ];
     records.value = list;

@@ -7,8 +7,8 @@
 
     <div class="svc-panel">
       <el-form :inline="true">
-        <el-form-item label="商户 ID">
-          <el-input v-model="merchantId" :min="1" size="large" />
+        <el-form-item label="商户">
+          <el-input v-model="merchantId" size="large" placeholder="内部 ID（如 1001）或业务号（如 M00001001）" style="min-width: 280px" />
         </el-form-item>
         <el-form-item>
           <el-button type="primary" size="large" :loading="ovLoading" @click="loadOverview">刷新总览</el-button>
@@ -91,7 +91,7 @@ import { gatewayPost } from "@/api";
 
 const route = useRoute();
 
-const merchantId = ref(1000);
+const merchantId = ref("1000");
 const overview = ref(null);
 const ovLoading = ref(false);
 
@@ -104,10 +104,16 @@ const fmt = (n) => (n == null ? "-" : Number(n).toLocaleString(undefined, { mini
 const loadOverview = async () => {
   ovLoading.value = true;
   try {
-    overview.value = await gatewayPost("merchant", "/settlementOverview", { merchantId: merchantId.value });
+    const key = String(merchantId.value ?? "").trim();
+    if (!key) {
+      ElMessage.warning("请输入商户内部 ID 或业务商户号");
+      overview.value = null;
+      return;
+    }
+    overview.value = await gatewayPost("merchant", "/settlementOverview", { merchantId: key });
     ElMessage.success("已刷新");
-  } catch {
-    ElMessage.error("总览加载失败（商户需已存在）");
+  } catch (e) {
+    ElMessage.error(e?.message || "总览加载失败（商户需已存在）");
     overview.value = null;
   } finally {
     ovLoading.value = false;
@@ -117,13 +123,18 @@ const loadOverview = async () => {
 const runTrial = async () => {
   trialLoading.value = true;
   try {
+    const key = String(merchantId.value ?? "").trim();
+    if (!key) {
+      ElMessage.warning("请输入商户内部 ID 或业务商户号");
+      return;
+    }
     trialResult.value = await gatewayPost("merchant", "/settlement", {
-      merchantId: merchantId.value,
+      merchantId: key,
       amount: trial.value.amount
     });
     ElMessage.success("试算完成");
-  } catch {
-    ElMessage.error("试算失败");
+  } catch (e) {
+    ElMessage.error(e?.message || "试算失败");
   } finally {
     trialLoading.value = false;
   }
@@ -132,8 +143,9 @@ const runTrial = async () => {
 onMounted(() => {
   const q = route.query.merchantId;
   if (q != null && q !== "") {
-    const n = Number(Array.isArray(q) ? q[0] : q);
-    if (Number.isFinite(n) && n > 0) merchantId.value = n;
+    const raw = Array.isArray(q) ? q[0] : q;
+    const s = String(raw).trim();
+    if (s) merchantId.value = s;
   }
   loadOverview();
 });

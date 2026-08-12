@@ -41,7 +41,7 @@ const submit = async () => {
     const data = await gatewayPost("account", "/queryBalance", form.value);
     resultRows.value = [
       { label: "卡号", value: data.cardNo },
-      { label: "客户编号", value: data.userId != null ? String(data.userId) : "—" },
+      { label: "客户号", value: data.bizUserId != null ? String(data.bizUserId) : "—" },
       { label: "当前余额", value: `¥ ${fmtMoney(data.balance)}` }
     ];
     ElMessage.success("查询成功");

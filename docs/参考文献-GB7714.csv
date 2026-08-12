@@ -1,0 +1,51 @@
+序号,文献类型,GB/T 7714 引文格式,建议引用章节
+1,[M],Beyer J, Jones C, Petoff J, et al. Site Reliability Engineering[M]. Sebastopol: O'Reilly Media, 2016.,第1章 背景；第2章 运维实践
+2,[M],Beyer J, Murphy N R, Rensin D, et al. Site Reliability Workbook[M]. Sebastopol: O'Reilly Media, 2018.,第2章 SLO与告警
+3,[M],Newman S. Building Microservices: Designing Fine-Grained Systems[M]. 2nd ed. Sebastopol: O'Reilly Media, 2021.,第1章 微服务背景；第3章 架构
+4,[M],Richardson C. Microservices Patterns: With Examples in Java[M]. Shelter Island: Manning Publications, 2018.,第3章 系统设计
+5,[M],Volkov V. Prometheus: Up & Running[M]. Sebastopol: O'Reilly Media, 2018.,第4章 监控实现
+6,[M],Jain R. The Art of Computer Systems Performance Analysis[M]. New York: Wiley, 1991.,第2章 性能工程；实验章 负载
+7,[M],Gunther N J. Guerrilla Capacity Planning[M]. New York: Springer, 2007.,第4章 容量预测
+8,[M],Menascé D A, Almeida V A F, Dowdy L W. Performance by Design: Computer Capacity Planning[M]. Upper Saddle River: Prentice Hall, 2004.,第4章 容量规划
+9,[M],Bass L, Weber I, Zhu L. DevOps: A Software Architect's Perspective[M]. Boston: Addison-Wesley, 2015.,第1章 工程实践
+10,[M],Turnbull J. The Art of Monitoring[M]. San Francisco: 2016.,第2章 监控体系
+11,[C],Liu F T, Ting K M, Zhou Z H. Isolation Forest[C]//Proceedings of the 8th IEEE International Conference on Data Mining. Pisa: IEEE, 2008: 413-422.,第4章 孤立森林算法
+12,[J],Liu F T, Ting K M, Zhou Z H. Isolation-Based Anomaly Detection[J]. ACM Transactions on Knowledge Discovery from Data, 2012, 6(1): 1-39.,第4章 IF 理论依据
+13,[J],Chandola V, Banerjee A, Kumar V. Anomaly Detection: A Survey[J]. ACM Computing Surveys, 2009, 41(3): 1-58.,第2章 异常检测综述
+14,[J],Hodge V, Austin J. A Survey of Outlier Detection Methodologies[J]. Artificial Intelligence Review, 2004, 22(2): 85-126.,第2章 离群点检测
+15,[C],Laptev N, Amizadeh S, Flint I. Generic and Scalable Framework for Automated Time-Series Anomaly Detection[C]//Proceedings of the 21st ACM SIGKDD International Conference on Knowledge Discovery and Data Mining. Sydney: ACM, 2015: 1939-1947.,第2章 时序异常
+16,[C],Su Y, Zhao Y, Niu C, et al. Robust Anomaly Detection for Multivariate Time Series[C]//Proceedings of the 25th ACM SIGKDD Conference. Anchorage: ACM, 2019: 1508-1517.,第2章 多变量时序异常
+17,[C],Breunig M M, Kriegel H P, Ng R T, et al. LOF: Identifying Density-Based Local Outliers[C]//Proceedings of the 2000 ACM SIGMOD International Conference. Dallas: ACM, 2000: 93-104.,第2章 对比方法
+18,[J],Schölkopf B, Platt J C, Shawe-Taylor J, et al. Estimating the Support of a High-Dimensional Distribution[J]. Neural Computation, 2001, 13(7): 1443-1471.,第2章 单类分类
+19,[C],Dang Y, Lin Q, Huang P. AIOps: Real-World Challenges and Research Innovations[C]//Proceedings of the 41st International Conference on Software Engineering: Companion Proceedings. Montreal: IEEE/ACM, 2019: 4-5.,第2章 AIOps
+20,[C],Dang Y, et al. AIOps Challenges and Opportunities[C]//Proceedings of the 43rd International Conference on Software Engineering: Software Engineering in Practice. Madrid: IEEE/ACM, 2021: 318-319.,第2章 智能运维
+21,[C],Lin R, Zhang H, Xu Z, et al. Log-based Anomaly Detection with Deep Learning[C]//Proceedings of the 42nd International Conference on Software Engineering. Seoul: ACM, 2020: 117-118.,第2章 日志异常（对比）
+22,[C],He S, Zhang M, Lyu M R, et al. Anomaly Detection on Microservice Traces through Graph Neural Networks[C]//Proceedings of the Web Conference 2021. Ljubljana: ACM, 2021: 391-402.,第2章 微服务 trace 异常
+23,[C],Meng W, Liu Y, Zhu Y, et al. Device-agnostic Anomaly Detection on Microservice Traces[C]//2020 IEEE International Conference on Web Services. Beijing: IEEE, 2020: 610-619.,第2章 trace 异常检测
+24,[J],Soldani J, Brogi A. Anomaly Detection and Failure Management in Microservice-Based Cloud Applications: A Survey[J]. Journal of Systems and Software, 2022, 191: 111354.,第2章 微服务故障管理综述
+25,[J],Zhou S, Zhang C, Xiong Y, et al. Fault Analysis and Debugging of Microservice Systems: A Survey[J]. IEEE Access, 2021, 9: 5373-5394.,第2章 故障分析综述
+26,[R],Sigelman B, Barroso L, Burrows M, et al. Dapper, a Large-Scale Distributed Systems Tracing Infrastructure[R]. Google Technical Report, 2010.,第3章 分布式追踪
+27,[C],Mace J, Roelke B, Fonseca R. Pivot Tracing: Dynamic Causal Monitoring in Microservices[C]//14th USENIX Symposium on Operating Systems Design and Implementation. Berkeley: USENIX, 2018: 379-394.,第3章 微服务监测
+28,[J],Dean J, Barroso L. The Tail at Scale[J]. Communications of the ACM, 2013, 56(2): 74-80.,第4章 P95 延迟意义
+29,[C],Luo Q, Li D, Yang D, et al. Characterizing Microservice Dependency and Performance: Alibaba Trace Analysis[C]//Proceedings of the ACM Symposium on Cloud Computing. Seattle: ACM, 2021: 412-426.,第2章 数据集；实验章
+30,[EB/OL],Alibaba Cloud. Alibaba Cluster Trace Program[EB/OL]. (2024-01-01)[2026-05-30]. https://github.com/alibaba/clusterdata.,实验章 数据来源
+31,[EB/OL],Alibaba Cloud. Cluster Trace microservices-v2021[EB/OL]. (2021-08-01)[2026-05-30]. https://github.com/alibaba/clusterdata/tree/master/cluster-trace-v2021.,实验章 v2021 说明
+32,[EB/OL],Prometheus Authors. Prometheus Documentation[EB/OL]. [2026-05-30]. https://prometheus.io/docs/introduction/overview/.,第4章 Prometheus
+33,[EB/OL],Prometheus Authors. Alerting rules[EB/OL]. [2026-05-30]. https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/.,第5章 告警规则
+34,[EB/OL],Grafana Labs. Grafana Alerting[EB/OL]. [2026-05-30]. https://grafana.com/docs/grafana/latest/alerting/.,第5章 Grafana 告警
+35,[EB/OL],Micrometer. Micrometer Documentation[EB/OL]. [2026-05-30]. https://micrometer.io/docs.,第4章 指标暴露
+36,[EB/OL],Spring Team. Spring Boot Actuator Reference[EB/OL]. [2026-05-30]. https://docs.spring.io/spring-boot/docs/current/reference/html/actuator.html.,第4章 Actuator
+37,[EB/OL],Locust. Locust Documentation[EB/OL]. [2026-05-30]. https://docs.locust.io/.,实验章 压测工具
+38,[EB/OL],Cloud Native Computing Foundation. Observability Whitepaper[EB/OL]. [2026-05-30]. https://www.cncf.io/reports/observability-whitepaper/.,第1章 可观测性
+39,[EB/OL],Martin Fowler. Microservices[EB/OL]. (2014-03-25)[2026-05-30]. https://martinfowler.com/articles/microservices.html.,第1章 微服务定义
+40,[J],Taylor S J, Letham B. Forecasting at Scale[J]. The American Statistician, 2018, 72(1): 37-45.,第4章 Prophet（对比/附录）
+41,[J],Hochreiter S, Schmidhuber J. Long Short-Term Memory[J]. Neural Computation, 1997, 9(8): 1735-1780.,第2章 时序模型背景
+42,[C],Zhao N, Chen Z, Huo Y, et al. Automatically and Adaptively Identifying Severe Alerts for Online Service Systems[C]//IEEE INFOCOM 2020. Toronto: IEEE, 2020: 240-248.,第2章 告警降噪
+43,[C],Chen Z, Wen J, Zhao X, et al. Unsupervised Learning for Robust Multivariate Time-Series Anomaly Detection[C]//2022 IEEE International Conference on Data Mining. Orlando: IEEE, 2022: 1016-1021.,第2章 鲁棒异常检测
+44,[C],Nair V, et al. Learning to Detect Anomalies in System Logs[C]//Proceedings of the 43rd International Conference on Software Engineering. Madrid: ACM, 2021: 1201-1212.,第2章 日志异常
+45,[R],National Institute of Standards and Technology. Framework for Improving Critical Infrastructure Cybersecurity[R]. Version 1.1. Gaithersburg: NIST, 2018.,第1章 金融信息安全背景
+46,[M],Rousseeuw P J, Leroy A M. Robust Regression and Outlier Detection[M]. New York: Wiley, 2003.,第4章 鲁棒统计/P95
+47,[J],Ahmed M, Mahmood A N. A Survey of Network Anomaly Detection Techniques[J]. Journal of Network and Computer Applications, 2016, 60: 19-31.,第2章 异常检测分类
+48,[C],Xu H, Chen W, Zhao N, et al. Unsupervised Anomaly Detection via Variational Auto-Encoder for Seasonal KPIs in Web Applications[C]//Proceedings of the Web Conference 2018. Lyon: ACM, 2018: 187-196.,第2章 深度异常检测对比
+49,[EB/OL],scikit-learn developers. IsolationForest[EB/OL]. [2026-05-30]. https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.IsolationForest.html.,第4章 实现说明
+50,[EB/OL],Pedregosa F, et al. Scikit-learn: Machine Learning in Python[J/OL]. Journal of Machine Learning Research, 2011, 12: 2825-2830[2026-05-30]. https://jmlr.org/papers/v12/pedregosa11a.html.,第4章 机器学习工具

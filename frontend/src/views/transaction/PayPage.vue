@@ -20,7 +20,6 @@
       <el-form-item>
         <el-space wrap>
           <el-button type="danger" size="large" :loading="loading" @click="submit">提交支付</el-button>
-          <el-button size="large" @click="goSettlement">打开清结算（当前商户）</el-button>
         </el-space>
       </el-form-item>
     </el-form>
@@ -42,18 +41,23 @@ const form = ref({
   pin: "",
   merchantId: "1000",
   amount: 60,
-  remark: "demo-pay"
+  remark: ""
 });
 const resultRows = ref([]);
 const loading = ref(false);
 
 const goSettlement = () => {
-  const mid = Number(form.value.merchantId);
-  if (!Number.isFinite(mid) || mid <= 0) {
+  const raw = String(form.value.merchantId ?? "").trim();
+  if (!raw) {
     ElMessage.warning("请先填写有效的商户编号");
     return;
   }
-  router.push({ path: "/merchant/settlement", query: { merchantId: String(mid) } });
+  const n = Number(raw);
+  if (/^\d+$/.test(raw) && Number.isFinite(n) && n > 0) {
+    router.push({ path: "/merchant/settlement", query: { merchantId: String(n) } });
+  } else {
+    router.push({ path: "/merchant/settlement", query: { merchantId: raw } });
+  }
 };
 
 const submit = async () => {

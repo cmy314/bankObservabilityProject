@@ -25,6 +25,7 @@
               账户服务
             </template>
             <el-menu-item index="/account/balance">查询余额</el-menu-item>
+            <el-menu-item index="/account/open-account">开户</el-menu-item>
             <el-menu-item index="/account/profile">更新资料</el-menu-item>
           </el-sub-menu>
 
@@ -34,6 +35,7 @@
               交易服务
             </template>
             <el-menu-item index="/transaction/transfer">转账</el-menu-item>
+            <el-menu-item index="/transaction/recharge">充值</el-menu-item>
             <el-menu-item index="/transaction/pay">支付</el-menu-item>
             <el-menu-item index="/transaction/history">查询流水</el-menu-item>
           </el-sub-menu>
@@ -48,7 +50,7 @@
             <el-menu-item index="/loan/repayment-plan">还款计划</el-menu-item>
           </el-sub-menu>
 
-          <el-sub-menu index="risk">
+          <el-sub-menu v-if="isRiskAdmin" index="risk">
             <template #title>
               <span class="mi mi--shield" />
               风控服务
@@ -114,18 +116,20 @@ const router = useRouter();
 /** 侧栏是否显示「报表服务」（路由与页面保留，仅菜单隐藏） */
 const showReportMenu = false;
 const activeMenu = computed(() => route.path);
+const isRiskAdmin = computed(() => localStorage.getItem("bank_is_admin") === "1");
 
 const sessionLabel = computed(() => {
   const u = localStorage.getItem("bank_username");
   const id = localStorage.getItem("bank_user_id");
   if (!u && !id) return "";
-  return `用户 ${u || "guest"} · ID ${id || "-"}`;
+  return `用户 ${u || "guest"} · 客户号 ${id || "—"}`;
 });
 
 const logout = () => {
   localStorage.removeItem("bank_logged_in");
   localStorage.removeItem("bank_username");
   localStorage.removeItem("bank_user_id");
+  localStorage.removeItem("bank_is_admin");
   ElMessage.success("已退出登录");
   router.push("/login");
 };

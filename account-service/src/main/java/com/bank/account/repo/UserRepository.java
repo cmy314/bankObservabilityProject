@@ -9,4 +9,6 @@ public interface UserRepository extends JpaRepository<UserEntity, Long> {
     Optional<UserEntity> findByPhoneAndIdNot(String phone, Long id);
 
     Optional<UserEntity> findByIdNumber(String idNumber);
+
+    Optional<UserEntity> findByBizUserId(String bizUserId);
 }

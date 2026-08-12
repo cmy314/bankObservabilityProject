@@ -4,8 +4,10 @@ import AppLayout from "@/layout/AppLayout.vue";
 import HomePage from "@/views/HomePage.vue";
 import BalancePage from "@/views/account/BalancePage.vue";
 import ProfilePage from "@/views/account/ProfilePage.vue";
+import OpenAccountPage from "@/views/account/OpenAccountPage.vue";
 import TransferPage from "@/views/transaction/TransferPage.vue";
 import PayPage from "@/views/transaction/PayPage.vue";
+import RechargePage from "@/views/transaction/RechargePage.vue";
 import HistoryPage from "@/views/transaction/HistoryPage.vue";
 import CreditLimitPage from "@/views/loan/CreditLimitPage.vue";
 import BorrowPage from "@/views/loan/BorrowPage.vue";
@@ -31,16 +33,18 @@ const routes = [
       { path: "", redirect: "/home" },
       { path: "home", component: HomePage, meta: { title: "首页" } },
       { path: "account/balance", component: BalancePage, meta: { title: "账户服务 · 查询余额" } },
+      { path: "account/open-account", component: OpenAccountPage, meta: { title: "账户服务 · 开户" } },
       { path: "account/profile", component: ProfilePage, meta: { title: "账户服务 · 更新资料" } },
       { path: "transaction/transfer", component: TransferPage, meta: { title: "交易服务 · 转账" } },
       { path: "transaction/pay", component: PayPage, meta: { title: "交易服务 · 支付" } },
+      { path: "transaction/recharge", component: RechargePage, meta: { title: "交易服务 · 充值" } },
       { path: "transaction/history", component: HistoryPage, meta: { title: "交易服务 · 查询流水" } },
       { path: "loan/credit-limit", component: CreditLimitPage, meta: { title: "贷款服务 · 授信额度" } },
       { path: "loan/borrow", component: BorrowPage, meta: { title: "贷款服务 · 借款申请" } },
       { path: "loan/repayment-plan", component: RepaymentPlanPage, meta: { title: "贷款服务 · 还款计划" } },
-      { path: "risk/rules", component: RulesPage, meta: { title: "风控服务 · 风控规则" } },
-      { path: "risk/intercept", component: InterceptPage, meta: { title: "风控服务 · 交易拦截" } },
-      { path: "risk/blacklist", component: BlacklistPage, meta: { title: "风控服务 · 黑名单" } },
+      { path: "risk/rules", component: RulesPage, meta: { title: "风控服务 · 风控规则", requiresRiskAdmin: true } },
+      { path: "risk/intercept", component: InterceptPage, meta: { title: "风控服务 · 交易拦截", requiresRiskAdmin: true } },
+      { path: "risk/blacklist", component: BlacklistPage, meta: { title: "风控服务 · 黑名单", requiresRiskAdmin: true } },
       { path: "report/eod", component: EodPage, meta: { title: "报表服务 · 日终对账" } },
       { path: "report/regulatory", component: RegulatoryPage, meta: { title: "报表服务 · 监管报表" } },
       { path: "report/operation", component: OperationPage, meta: { title: "报表服务 · 经营报表" } },
@@ -67,6 +71,10 @@ router.beforeEach((to, _from, next) => {
   if (to.path === "/login" && loggedIn) {
     const r = to.query.redirect;
     next(typeof r === "string" && r.startsWith("/") ? r : "/home");
+    return;
+  }
+  if (to.matched.some((record) => record.meta.requiresRiskAdmin === true) && localStorage.getItem("bank_is_admin") !== "1") {
+    next({ path: "/home" });
     return;
   }
   next();

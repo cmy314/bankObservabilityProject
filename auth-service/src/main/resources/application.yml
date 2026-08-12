@@ -9,6 +9,7 @@ spring:
     username: bank
     password: bank123
   jpa:
+    database-platform: org.hibernate.dialect.MySQLDialect
     hibernate:
       ddl-auto: update
     properties:
@@ -23,3 +24,7 @@ management:
   metrics:
     tags:
       application: ${spring.application.name}
+
+bank:
+  admin-phones:
+    - "13800000001"

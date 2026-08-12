@@ -10,7 +10,7 @@ public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    @Column(name = "user_id", nullable = false, unique = true, length = 64)
+    @Column(name = "user_id", nullable = false, unique = true, length = 10)
     private String bizUserId;
     @Column(name = "full_name")
     private String fullName;
@@ -27,10 +27,6 @@ public class User {
     private LocalDate idExpiry;
     @Column(nullable = false)
     private String password;
-    @Column(name = "bound_card_no", length = 19)
-    private String boundCardNo;
-    @Column(name = "card_pin")
-    private String cardPin;
     private String occupation;
 
     public Long getId() { return id; }
@@ -55,10 +51,6 @@ public class User {
     public void setIdExpiry(LocalDate idExpiry) { this.idExpiry = idExpiry; }
     public String getPassword() { return password; }
     public void setPassword(String password) { this.password = password; }
-    public String getBoundCardNo() { return boundCardNo; }
-    public void setBoundCardNo(String boundCardNo) { this.boundCardNo = boundCardNo; }
-    public String getCardPin() { return cardPin; }
-    public void setCardPin(String cardPin) { this.cardPin = cardPin; }
     public String getOccupation() { return occupation; }
     public void setOccupation(String occupation) { this.occupation = occupation; }
 }

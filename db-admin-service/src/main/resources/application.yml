@@ -1,0 +1,25 @@
+server:
+  port: 8088
+
+spring:
+  application:
+    name: db-admin-service
+  datasource:
+    url: jdbc:mysql://localhost:3306/bank_demo?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
+    username: bank
+    password: bank123
+
+# 若本机 MySQL 仅有 root，请改为 username: root, password: root，与 docker-compose 一致
+db-admin:
+  username: data_admin
+  password: "DataAdmin!2026"
+  allowed-tables:
+    - users
+    - merchants
+    - loan_credit_limits
+    - loans
+    - accounts
+    - transactions
+  token-ttl-seconds: 28800
+  default-page-size: 20
+  max-page-size: 200

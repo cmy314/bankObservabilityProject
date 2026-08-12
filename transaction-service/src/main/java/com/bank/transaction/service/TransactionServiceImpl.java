@@ -6,6 +6,8 @@ import com.bank.transaction.dao.TxnRecordDao;
 import com.bank.transaction.domain.AccountEntity;
 import com.bank.transaction.domain.TransactionEntity;
 import com.bank.transaction.security.CardUserAuth;
+import com.bank.transaction.workload.WorkloadInjector;
+import com.bank.transaction.workload.WorkloadProfile;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestTemplate;
@@ -19,20 +21,24 @@ public class TransactionServiceImpl extends TransactionService {
     private final TxnAccountDao txnAccountDao;
     private final TxnRecordDao txnRecordDao;
     private final CardUserAuth cardUserAuth;
+    private final WorkloadInjector workloadInjector;
     private final RestTemplate restTemplate = new RestTemplate();
 
     public TransactionServiceImpl(
             TxnAccountDao txnAccountDao,
             TxnRecordDao txnRecordDao,
-            CardUserAuth cardUserAuth) {
+            CardUserAuth cardUserAuth,
+            WorkloadInjector workloadInjector) {
         this.txnAccountDao = txnAccountDao;
         this.txnRecordDao = txnRecordDao;
         this.cardUserAuth = cardUserAuth;
+        this.workloadInjector = workloadInjector;
     }
 
     @Override
     @Transactional
     public TransactionDtos.TxnResponse transfer(TransactionDtos.TransferRequest req) {
+        workloadInjector.apply(req.workloadProfile(), WorkloadProfile.TXN_INTRA);
         AccountEntity from = cardUserAuth.verifyAndResolveAccount(req.fromCardNo(), req.pin());
         AccountEntity to = cardUserAuth.findAccountByCardNo(req.toCardNo());
 
@@ -45,8 +51,6 @@ public class TransactionServiceImpl extends TransactionService {
         txnAccountDao.save(to);
 
         TransactionEntity entity = buildTxn(
-                cardUserAuth.resolveUserIdForAccount(from),
-                cardUserAuth.resolveUserIdForAccount(to),
                 from.getId(),
                 to.getId(),
                 req.amount(),
@@ -59,6 +63,7 @@ public class TransactionServiceImpl extends TransactionService {
     @Override
     @Transactional
     public TransactionDtos.TxnResponse pay(TransactionDtos.PayRequest req) {
+        workloadInjector.apply(req.workloadProfile(), WorkloadProfile.TXN_PAYMENT);
         AccountEntity account = cardUserAuth.verifyAndResolveAccount(req.cardNo(), req.pin());
         if (account.getBalance().compareTo(req.amount()) < 0) {
             throw new IllegalArgumentException("余额不足");
@@ -67,8 +72,6 @@ public class TransactionServiceImpl extends TransactionService {
         txnAccountDao.save(account);
 
         TransactionEntity entity = buildTxn(
-                cardUserAuth.resolveUserIdForAccount(account),
-                0L,
                 account.getId(),
                 null,
                 req.amount(),
@@ -90,17 +93,41 @@ public class TransactionServiceImpl extends TransactionService {
         return new TransactionDtos.TxnResponse("支付成功", saved.getId());
     }
 
+    @Override
+    @Transactional
+    public TransactionDtos.TxnResponse recharge(TransactionDtos.RechargeRequest req) {
+        workloadInjector.apply(req.workloadProfile(), WorkloadProfile.TXN_RECHARGE);
+        String prepaidNorm = cardUserAuth.normalizePrepaidCardNo(req.prepaidCardNo());
+        AccountEntity to = cardUserAuth.resolveOwnedReceiverCard(req.bizUserId(), req.toCardNo());
+        if (prepaidNorm.equals(to.getCardNo())) {
+            throw new IllegalArgumentException("预付卡号与收款卡号不能相同");
+        }
+
+        to.setBalance(to.getBalance().add(req.amount()));
+        txnAccountDao.save(to);
+
+        String userRemark = req.remark() != null ? req.remark().trim() : "";
+        String fullRemark = userRemark.isEmpty()
+                ? "预付卡号:" + prepaidNorm
+                : "预付卡号:" + prepaidNorm + " | " + userRemark;
+
+        TransactionEntity entity = buildTxn(
+                null,
+                to.getId(),
+                req.amount(),
+                "RECHARGE",
+                fullRemark);
+        TransactionEntity saved = txnRecordDao.save(entity);
+        return new TransactionDtos.TxnResponse("充值成功", saved.getId());
+    }
+
     private TransactionEntity buildTxn(
-            Long fromUserId,
-            Long toUserId,
             Long fromAccountId,
             Long toAccountId,
             BigDecimal amount,
             String type,
             String remark) {
         TransactionEntity entity = new TransactionEntity();
-        entity.setFromUserId(fromUserId);
-        entity.setToUserId(toUserId);
         entity.setFromAccountId(fromAccountId);
         entity.setToAccountId(toAccountId);
         entity.setAmount(amount);
