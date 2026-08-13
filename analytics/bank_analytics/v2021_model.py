@@ -6,8 +6,10 @@ Alibaba v2021 — 模型层（与数据处理解耦）。
 
 from __future__ import annotations
 
+import json
 import os
 from dataclasses import dataclass
+from pathlib import Path
 
 import joblib
 import matplotlib.pyplot as plt
@@ -27,6 +29,62 @@ class IsolationForestRunResult:
     split_idx: int
     msinstanceid: str
     p95_thresholds: dict[str, float] | None = None
+
+
+def compute_split_idx(n_rows: int, train_ratio: float) -> int:
+    if n_rows <= 0:
+        return 0
+    idx = int(n_rows * train_ratio)
+    return max(1, min(idx, n_rows - 1)) if n_rows > 1 else n_rows
+
+
+def save_train_eval_split_info(
+    instance_df: pd.DataFrame,
+    split_idx: int,
+    output_dir: str | os.PathLike[str],
+    *,
+    train_ratio: float,
+    msinstanceid: str = "",
+) -> str:
+    """写入 train_eval_split.json：10h/2h 切分边界，供论文附表。"""
+    d = instance_df.sort_values("ds").reset_index(drop=True)
+    n = len(d)
+    train = d.iloc[:split_idx]
+    eval_ = d.iloc[split_idx:]
+    t0 = train["ds"].iloc[0] if len(train) else None
+    t1 = train["ds"].iloc[-1] if len(train) else None
+    t2 = eval_["ds"].iloc[0] if len(eval_) else None
+    t3 = eval_["ds"].iloc[-1] if len(eval_) else None
+
+    def _span_hours(a, b) -> float | None:
+        if a is None or b is None:
+            return None
+        return float((b - a).total_seconds() / 3600.0)
+
+    info = {
+        "train_ratio": train_ratio,
+        "train_ratio_label": f"{train_ratio:.4f} (论文口径 10h 训 + 2h 评请设 TRAIN_RATIO=10/12)",
+        "msinstanceid": msinstanceid,
+        "total_rows": n,
+        "train_rows": int(len(train)),
+        "eval_rows": int(len(eval_)),
+        "split_idx": split_idx,
+        "train_ds_start": str(t0) if t0 is not None else None,
+        "train_ds_end": str(t1) if t1 is not None else None,
+        "eval_ds_start": str(t2) if t2 is not None else None,
+        "eval_ds_end": str(t3) if t3 is not None else None,
+        "train_span_hours": _span_hours(t0, t1),
+        "eval_span_hours": _span_hours(t2, t3),
+        "note": "训练段用于 IF fit、P95、容量回归；评测段仅 predict/告警统计",
+    }
+    os.makedirs(output_dir, exist_ok=True)
+    path = os.path.join(output_dir, "train_eval_split.json")
+    Path(path).write_text(json.dumps(info, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(
+        f"[INFO] 切分: train {len(train)} 行 (~{info['train_span_hours']:.2f}h), "
+        f"eval {len(eval_)} 行 (~{info['eval_span_hours']:.2f}h) → {path}"
+    )
+    return path
 
 
 def compute_p95_thresholds(
@@ -62,7 +120,7 @@ def run_isolation_forest(
     scaler = StandardScaler()
     X_scaled = scaler.fit_transform(X)
 
-    split_idx = int(len(X_scaled) * train_ratio)
+    split_idx = compute_split_idx(len(X_scaled), train_ratio)
     model = IsolationForest(
         n_estimators=200,
         contamination=contamination,
