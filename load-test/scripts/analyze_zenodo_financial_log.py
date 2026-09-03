@@ -99,6 +99,7 @@ def analyze(
     out_dir: Path,
 ) -> dict:
     df = pd.read_csv(csv_path, low_memory=False)
+    print(f"[INFO] 已读入 {len(df)} 行, 列={list(df.columns)}", flush=True)
     df.columns = [str(c).strip().lstrip("\ufeff") for c in df.columns]
 
     tc = type_col or _find_col(list(df.columns), TYPE_COL_CANDIDATES)
@@ -192,10 +193,13 @@ def main() -> None:
     parser.add_argument("--type-col", default=None)
     parser.add_argument("--time-col", default=None)
     args = parser.parse_args()
+    print(f"[INFO] 开始分析 csv={args.csv.resolve()}  out={args.out.resolve()}", flush=True)
     if not args.csv.is_file():
         raise SystemExit(
             f"找不到 {args.csv}。请从 https://doi.org/10.5281/zenodo.17454612 下载 financial_queries.csv"
         )
+    size_mb = args.csv.stat().st_size / (1024 * 1024)
+    print(f"[INFO] 文件大小约 {size_mb:.1f} MB，正在读入（可能几十秒无新输出）...", flush=True)
     analyze(args.csv, args.type_col, args.time_col, args.out)
 
 
