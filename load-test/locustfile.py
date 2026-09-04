@@ -22,6 +22,12 @@ from pathlib import Path
 PIN = "123456"
 ADMIN_PHONE = "13800000001"
 CARDS = ["6222020000000001", "6222020000000002", "6222020000000003"]
+CARD_BIZ = {
+    "6222020000000001": "1000000001",
+    "6222020000000002": "1000000001",
+    "6222020000000003": "1000000002",
+}
+PREPAID_CARD = "9999000000000001"
 BIZ_USER_IDS = ["1000000001", "1000000002"]
 MERCHANT_IDS = [1000, 1001]
 
@@ -72,6 +78,8 @@ def _load_zenodo_weights() -> dict[str, int]:
 
 
 _ZENODO_W = _load_zenodo_weights()
+# 种子卡余额有限；pay/transfer 权重大时必须充值，否则会大量 400「余额不足」
+_ZENODO_RECHARGE_W = max(12, int(_ZENODO_W.get("pay", 14)) // 3)
 
 
 class _GatewayMixin:
@@ -128,29 +136,47 @@ class ZenodoValidationUser(_GatewayMixin, HttpUser):
 
     @task(_ZENODO_W.get("transfer", 18))
     def txn_transfer(self):
+        src, dst = random.sample(CARDS, 2)
         self._post(
             "transaction",
             "/transfer",
             {
-                "fromCardNo": "6222020000000001",
+                "fromCardNo": src,
                 "pin": PIN,
-                "toCardNo": "6222020000000003",
-                "amount": round(random.uniform(1, 40), 2),
+                "toCardNo": dst,
+                "amount": round(random.uniform(0.5, 5.0), 2),
                 "remark": "zenodo-txn",
             },
         )
 
     @task(_ZENODO_W.get("pay", 14))
     def txn_pay(self):
+        card = random.choice(CARDS)
         self._post(
             "transaction",
             "/pay",
             {
-                "cardNo": "6222020000000001",
+                "cardNo": card,
                 "pin": PIN,
                 "merchantId": random.choice(MERCHANT_IDS),
-                "amount": round(random.uniform(5, 60), 2),
+                "amount": round(random.uniform(0.5, 5.0), 2),
                 "remark": "zenodo-pay",
+            },
+        )
+
+    @task(_ZENODO_RECHARGE_W)
+    def txn_recharge(self):
+        """压测补余额，不改变 Zenodo 读/转/付相对比例的论文口径。"""
+        card = random.choice(CARDS)
+        self._post(
+            "transaction",
+            "/recharge",
+            {
+                "prepaidCardNo": PREPAID_CARD,
+                "bizUserId": CARD_BIZ[card],
+                "toCardNo": card,
+                "amount": round(random.uniform(80, 200), 2),
+                "remark": "zenodo-recharge",
             },
         )
 
