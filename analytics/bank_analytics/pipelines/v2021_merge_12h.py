@@ -99,6 +99,16 @@ def run_v2021_merge_train(settings: Settings, part_paths: list[str | os.PathLike
         prepared.feat_spec,
         msinstanceid=prepared.msinstanceid,
         contamination=settings.if_contamination,
+        train_ratio=settings.train_ratio,
+    )
+    from bank_analytics.v2021_model import save_train_eval_split_info
+
+    save_train_eval_split_info(
+        prepared.instance_df,
+        result.split_idx,
+        out,
+        train_ratio=settings.train_ratio,
+        msinstanceid=prepared.msinstanceid,
     )
     save_model_artifact(result, out)
     save_result_plots(result.scored_df, out)

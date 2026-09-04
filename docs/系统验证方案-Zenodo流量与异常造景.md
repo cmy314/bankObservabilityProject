@@ -84,17 +84,20 @@ load-test/data/financial_queries.csv
 ### 4.2 数据集说明（论文引用）
 
 - **Citation**：Zenodo Record 17454612, ICCPEAS 2025 金融 OLTP 查询日志  
-- **三类核心交易**：`Balance Check`、`Transfer`、`Purchase`  
+- **三类核心交易**：`Balance Check`、`Transfer`、`Purchase`（CSV 列 **`event_type`**，如 `purchase_success`）  
+- **不要用 `query_type` 当交易类型**：那是 SQL 步骤名（`read_user_profile` 等），会把约 98% 标成 `other`  
 - **特征**：Zipf 热点用户、**昼夜节律**、约 5% 失败、2% 审计噪声  
 
 ### 4.3 运行分析脚本
 
+必须在 **`load-test` 目录**（不要在 `load-test\data`），且用真正的 Python（`py -3`，不要用 WindowsApps 空壳）：
+
 ```powershell
-cd F:\bank-observability-demo\load-test
-python scripts/analyze_zenodo_financial_log.py `
-  --csv data/financial_queries.csv `
-  --out data/zenodo_locust_weights.json
+cd D:\bank-observability-demo\load-test
+py -3 -u scripts\analyze_zenodo_financial_log.py --csv data\financial_queries.csv --out data
 ```
+
+`zenodo_type_mix.csv` 应出现 `purchase` / `transfer` / `balance_check`，**不应**几乎全是 `other`。小时量用 `zenodo_hourly_volume.csv`（昼夜峰谷有效）。
 
 **产出文件**：
 

@@ -101,6 +101,23 @@ class Settings:
     capacity_cpu_threshold: float
     capacity_memory_threshold: float
     try_prophet_v2021: bool
+    train_ratio: float
+
+
+def _train_ratio_env(default: float = 10 / 12) -> float:
+    """训练段占比。支持 TRAIN_RATIO=0.833 或 TRAIN_RATIO=10/12（10h 训 + 2h 评）。"""
+    v = os.getenv("TRAIN_RATIO")
+    if v is None or str(v).strip() == "":
+        return default
+    v = str(v).strip()
+    if "/" in v:
+        num, den = v.split("/", 1)
+        ratio = float(num.strip()) / float(den.strip())
+    else:
+        ratio = float(v)
+    if not 0.0 < ratio < 1.0:
+        raise ValueError(f"TRAIN_RATIO 须在 (0,1) 内，当前={ratio}")
+    return ratio
 
 
 def load_settings() -> Settings:
@@ -128,4 +145,5 @@ def load_settings() -> Settings:
         capacity_cpu_threshold=_float_env("CAPACITY_CPU_THRESHOLD", 0.7),
         capacity_memory_threshold=_float_env("CAPACITY_MEMORY_THRESHOLD", 0.8),
         try_prophet_v2021=_bool_env("TRY_PROPHET_V2021", False),
+        train_ratio=_train_ratio_env(),
     )
