@@ -84,6 +84,21 @@ def _normalize_type(raw: str) -> str:
     return "other"
 
 
+def _save_df(df: pd.DataFrame, path: Path) -> Path:
+    """Excel 占用文件时 Windows 会 PermissionError，改写到 *_new.csv。"""
+    try:
+        df.to_csv(path, index=False)
+        return path
+    except PermissionError:
+        alt = path.with_name(path.stem + "_new" + path.suffix)
+        df.to_csv(alt, index=False)
+        print(
+            f"[WARN] 无法写入 {path}（请关闭 Excel 中已打开的该文件）。已改写到 {alt}",
+            flush=True,
+        )
+        return alt
+
+
 def _parse_time(series: pd.Series) -> pd.Series:
     if pd.api.types.is_numeric_dtype(series):
         mx = float(series.max())
@@ -185,19 +200,22 @@ def analyze(
     peak_u = min(200, int(round(baseline_u * min(peak_ratio, 3.0))))
 
     out_dir.mkdir(parents=True, exist_ok=True)
-    type_mix_path = out_dir / "zenodo_type_mix.csv"
-    pd.DataFrame(
-        [{"type": k, "count": int(type_counts.get(k, 0)), "pct": type_mix.get(k, 0.0)} for k in type_counts.index]
-    ).to_csv(type_mix_path, index=False)
-    hourly_path = out_dir / "zenodo_hourly_volume.csv"
-    hourly_df.to_csv(hourly_path, index=False)
+    type_mix_path = _save_df(
+        pd.DataFrame(
+            [{"type": k, "count": int(type_counts.get(k, 0)), "pct": type_mix.get(k, 0.0)} for k in type_counts.index]
+        ),
+        out_dir / "zenodo_type_mix.csv",
+    )
+    hourly_path = _save_df(hourly_df, out_dir / "zenodo_hourly_volume.csv")
 
     if "query_type" in df.columns:
-        qpath = out_dir / "zenodo_query_type_mix.csv"
         qvc = df["query_type"].value_counts()
-        pd.DataFrame(
-            {"query_type": qvc.index, "count": qvc.values, "pct": (qvc / len(df) * 100).round(2).values}
-        ).to_csv(qpath, index=False)
+        qpath = _save_df(
+            pd.DataFrame(
+                {"query_type": qvc.index, "count": qvc.values, "pct": (qvc / len(df) * 100).round(2).values}
+            ),
+            out_dir / "zenodo_query_type_mix.csv",
+        )
         print(f"[INFO] SQL 步骤占比（附录，不用于 Locust）→ {qpath}", flush=True)
 
     payload = {
